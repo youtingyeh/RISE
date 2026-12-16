@@ -15,10 +15,18 @@
   const spacing = 24;
   const sampleStep = 4;
   const fadeDuration = 160;
-  const style = getComputedStyle(hero);
-  const paper = style.backgroundColor;
-  const grid = style.getPropertyValue('--grid').trim();
-  const ink = style.getPropertyValue('--vermilion').trim();
+  let paper = '#081124';
+  let grid = 'rgba(56, 189, 248, 0.2)';
+  let ink = '#fb7185';
+
+  function syncPalette() {
+    const style = getComputedStyle(hero);
+    paper = style.backgroundColor || '#081124';
+    grid = style.getPropertyValue('--grid').trim() || 'rgba(56, 189, 248, 0.2)';
+    ink = style.getPropertyValue('--vermilion').trim() || '#fb7185';
+  }
+  syncPalette();
+  window.addEventListener('load', syncPalette, { once: true });
 
   canvas.className = 'rise-hero-lens';
   canvas.setAttribute('aria-hidden', 'true');
@@ -113,16 +121,62 @@
     context.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
     context.fillStyle = paper;
     context.fillRect(0, 0, width, height);
-    context.strokeStyle = grid;
-    context.lineWidth = 1;
+
+    // Subtle spacetime gravity-well glow at cursor and pinned singularity
+    for (const well of [localCursor, localPin]) {
+      if (!well) continue;
+      const glow = context.createRadialGradient(well.x, well.y, 2, well.x, well.y, radius * 0.84);
+      const isPin = well === localPin;
+      glow.addColorStop(0, isPin ? 'rgba(251, 113, 133, 0.16)' : 'rgba(56, 189, 248, 0.18)');
+      glow.addColorStop(0.45, 'rgba(56, 189, 248, 0.06)');
+      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      context.fillStyle = glow;
+      context.fillRect(0, 0, width, height);
+    }
+
     context.beginPath();
     drawLines(top, true, width, height, localCursor, localPin);
     drawLines(left, false, width, height, localCursor, localPin);
+
+    // Base grid stroke matches static CSS 24px grid seamlessly at outer boundary
+    context.strokeStyle = grid;
+    context.lineWidth = 1;
     context.stroke();
 
+    // Luminous gravitational lensing highlight along curved grid lines near each well
+    for (const well of [localCursor, localPin]) {
+      if (!well) continue;
+      const lensStroke = context.createRadialGradient(well.x, well.y, 2, well.x, well.y, radius * 0.82);
+      if (well === localPin) {
+        lensStroke.addColorStop(0, 'rgba(251, 113, 133, 0.72)');
+        lensStroke.addColorStop(0.32, 'rgba(125, 211, 252, 0.48)');
+      } else {
+        lensStroke.addColorStop(0, 'rgba(186, 230, 253, 0.78)');
+        lensStroke.addColorStop(0.38, 'rgba(56, 189, 248, 0.42)');
+      }
+      lensStroke.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      context.strokeStyle = lensStroke;
+      context.lineWidth = 1.35;
+      context.stroke();
+    }
+
     if (localPin) {
+      const pinHalo = context.createRadialGradient(localPin.x, localPin.y, 1, localPin.x, localPin.y, 18);
+      pinHalo.addColorStop(0, 'rgba(251, 113, 133, 0.62)');
+      pinHalo.addColorStop(1, 'rgba(251, 113, 133, 0)');
+      context.fillStyle = pinHalo;
       context.beginPath();
-      context.arc(localPin.x, localPin.y, 3, 0, Math.PI * 2);
+      context.arc(localPin.x, localPin.y, 18, 0, Math.PI * 2);
+      context.fill();
+
+      context.beginPath();
+      context.arc(localPin.x, localPin.y, 9.5, 0, Math.PI * 2);
+      context.strokeStyle = 'rgba(251, 113, 133, 0.42)';
+      context.lineWidth = 1;
+      context.stroke();
+
+      context.beginPath();
+      context.arc(localPin.x, localPin.y, 3.5, 0, Math.PI * 2);
       context.fillStyle = ink;
       context.fill();
     }
@@ -156,16 +210,16 @@
   }
 
   hero.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+    if (event.pointerType === 'touch' || reducedMotion.matches) return;
     pointer = { x: event.clientX, y: event.clientY };
     fadeStart = null;
     requestFrame();
   }, { passive: true });
   hero.addEventListener('click', (event) => {
-    if (event.pointerType !== 'mouse' || reducedMotion.matches || !finePointer.matches) return;
-    if (event.target !== hero && !event.target.matches('.rise-hero-grid, .rise-hero-foot')) return;
+    if (event.pointerType === 'touch' || event.detail === 0 || reducedMotion.matches || !finePointer.matches) return;
+    if (event.target.closest('a, button, summary, details, input, select, textarea, .rise-prompt-card, .edition, h1, .intro, .rise-hero-foot span, .rise-lens-controls')) return;
     const bounds = hero.getBoundingClientRect();
-    pin = { x: Math.round(event.clientX - bounds.left), y: Math.round(event.clientY - bounds.top), strength: 0.74 };
+    pin = { x: Math.round(event.clientX - bounds.left), y: Math.round(event.clientY - bounds.top), strength: 0.78 };
     if (clearButton) clearButton.disabled = false;
     requestFrame();
   });

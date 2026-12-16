@@ -24,32 +24,32 @@
       if (filled === 0) break;
 
       const blue = ctx.createLinearGradient(0, top, 0, axis);
-      blue.addColorStop(0, `rgba(73,132,202,${0.22 + i * 0.05})`);
-      blue.addColorStop(1, `rgba(43,91,168,${0.53 + i * 0.04})`);
+      blue.addColorStop(0, `rgba(56,189,248,${0.26 + i * 0.05})`);
+      blue.addColorStop(1, `rgba(37,99,235,${0.55 + i * 0.04})`);
       ctx.fillStyle = blue;
-      ctx.strokeStyle = '#2b5ba8';
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 1;
       ctx.fillRect(x, top, filled, axis - top);
       ctx.strokeRect(x, top, filled, axis - top);
       if (filled > 26) {
-        ctx.fillStyle = '#173965';
+        ctx.fillStyle = '#f0f9ff';
         ctx.font = '600 13px system-ui';
         ctx.textAlign = 'center';
         ctx.fillText(['1', '½', '¼'][i], x + filled / 2, top + 33);
       }
     }
 
-    ctx.strokeStyle = '#294b77';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 1.1;
     line(ctx, start - 7, axis, end + 8, axis);
     for (const [x, value] of [[start, '0'], [start + unit, '1'], [end, '2']]) {
       line(ctx, x, axis - 3, x, axis + 5);
-      ctx.fillStyle = '#365374';
+      ctx.fillStyle = '#bae6fd';
       ctx.font = '600 12px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText(value, x, axis + 21);
     }
-    ctx.strokeStyle = '#c63a2c';
+    ctx.strokeStyle = '#fb7185';
     ctx.setLineDash([3, 4]);
     line(ctx, end, top - 15, end, axis - 1);
     ctx.setLineDash([]);
@@ -67,11 +67,10 @@
 
     const gradient = ctx.createLinearGradient(0, screenTop, 0, screenBottom);
     const distance = screen - slit;
-    const dark = [17, 40, 47], bright = [211, 253, 232];
+    const dark = [6, 15, 30], bright = [94, 234, 212];
     for (let y = screenTop; y <= screenBottom; y++) {
       const sinTheta = (y - centre) / Math.hypot(distance, y - centre);
       const beta = Math.PI * slitWidth * sinTheta / wavelength;
-      // Finite slit width adds a single-slit diffraction envelope to the interference fringes.
       const envelope = beta === 0 ? 1 : (Math.sin(beta) / beta) ** 2;
       const pathDifference = Math.hypot(distance, y - upper) - Math.hypot(distance, y - lower);
       const intensity = envelope * Math.cos(Math.PI * pathDifference / wavelength) ** 2;
@@ -83,17 +82,15 @@
   }
 
   function physics(ctx, phase, probe) {
-
     ctx.save();
     ctx.beginPath();
     ctx.rect(slit, 0, screen - slit, height);
     ctx.clip();
-    for (const [y, color] of [[upper, '#0e7166'], [lower, '#2b5ba8']]) {
+    for (const [y, color] of [[upper, '#2dd4bf'], [lower, '#38bdf8']]) {
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1;
-      // Draw every second crest so the outgoing ripples remain legible at card size.
+      ctx.lineWidth = 1.1;
       for (let radius = phase * 2 * wavelength; radius < 250; radius += 2 * wavelength) {
-        ctx.globalAlpha = Math.min(radius / 12, 1) * (0.44 - 0.27 * radius / 250);
+        ctx.globalAlpha = Math.min(radius / 12, 1) * (0.58 - 0.34 * radius / 250);
         ctx.beginPath();
         ctx.arc(slit, y, radius, -Math.PI / 2, Math.PI / 2);
         ctx.stroke();
@@ -101,29 +98,29 @@
     }
     ctx.restore();
 
-    ctx.strokeStyle = '#526d74';
-    ctx.lineWidth = 1.35;
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
     for (const [start, end] of [[26, upper - 3], [upper + 3, lower - 3], [lower + 3, 142]]) {
       line(ctx, slit, start, slit, end);
     }
-    ctx.strokeStyle = '#0e7166';
+    ctx.strokeStyle = '#2dd4bf';
     for (const y of [upper, lower]) line(ctx, 27, y, slit - 7, y);
 
     ctx.fillStyle = fringeGradient(ctx);
     ctx.fillRect(screen, screenTop, screenWidth, screenBottom - screenTop);
-    ctx.strokeStyle = '#0e7166';
+    ctx.strokeStyle = '#5eead4';
     ctx.lineWidth = 1;
     ctx.strokeRect(screen, screenTop, screenWidth, screenBottom - screenTop);
 
     const y = clamp(probe ?? centre, screenTop + 2, screenBottom - 2);
     ctx.setLineDash([3, 5]);
-    ctx.strokeStyle = 'rgba(14,113,102,.55)';
+    ctx.strokeStyle = 'rgba(94,234,212,.68)';
     line(ctx, slit, upper, screen, y);
     line(ctx, slit, lower, screen, y);
     ctx.setLineDash([]);
-    ctx.fillStyle = '#9a5a0e';
+    ctx.fillStyle = '#fbbf24';
     ctx.beginPath();
-    ctx.arc(screen, y, 2.8, 0, fullTurn);
+    ctx.arc(screen, y, 3.2, 0, fullTurn);
     ctx.fill();
   }
 
@@ -133,10 +130,10 @@
   const products = [[0, 4], [1, 4], [2, 5], [3, 5]];
 
   function molecules(ctx, atoms, bonds) {
-    ctx.strokeStyle = '#886742';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#fcd34d';
+    ctx.lineWidth = 1.6;
     for (const [connections, alpha] of bonds) {
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = alpha * 0.85;
       for (const [i, j] of connections) line(ctx, ...atoms[i], ...atoms[j]);
     }
     ctx.globalAlpha = 1;
@@ -145,17 +142,18 @@
       const oxygen = index >= 4;
       const radius = oxygen ? 12 : 9;
       const fill = ctx.createRadialGradient(x - 3, y - 4, 1, x, y, radius);
-      fill.addColorStop(0, oxygen ? '#ffe3ad' : '#fff');
-      fill.addColorStop(1, oxygen ? '#e3a45e' : '#f0e0c9');
+      fill.addColorStop(0, oxygen ? '#fef08a' : '#e0f2fe');
+      fill.addColorStop(1, oxygen ? '#d97706' : '#0284c7');
       ctx.fillStyle = fill;
-      ctx.strokeStyle = '#a16a35';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = oxygen ? '#fde68a' : '#7dd3fc';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, fullTurn);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#613b1a';
+      ctx.fillStyle = oxygen ? '#1c1004' : '#041226';
       ctx.font = '700 10px system-ui';
+      ctx.textAlign = 'center';
       ctx.fillText(oxygen ? 'O' : 'H', x, y + 3.5);
     }
   }
@@ -167,11 +165,11 @@
       y + (after[index][1] - y) * progress + Math.sin(progress * Math.PI) * (index % 2 ? 9 : -9),
     ]);
 
-    ctx.fillStyle = '#a1846e';
+    ctx.fillStyle = '#fbbf24';
     ctx.font = '600 18px system-ui';
     ctx.textAlign = 'center';
     ctx.fillText('→', 174, 90);
-    ctx.fillStyle = '#6d533c';
+    ctx.fillStyle = '#fde68a';
     ctx.font = '600 12px system-ui';
     ctx.fillText('2H₂ + O₂', 56, 155);
     ctx.fillText('2H₂O', 270, 155);

@@ -31,7 +31,7 @@
 
   function math(ctx, progress) {
     const left = [131, 100], right = [183, 100], top = [131, 61];
-    const stroke = '#2b5ba8';
+    const stroke = '#38bdf8';
     const areas = [
       { points: [left, top, [92, 61], [92, 100]], value: '9', label: [111, 81] },
       { points: [left, right, [183, 152], [131, 152]], value: '16', label: [157, 126] },
@@ -39,13 +39,13 @@
     ];
     areas.forEach(({ points, value, label: position }, index) => {
       const emphasis = 1 - Math.min(1, Math.abs(progress * 3 - index - 0.55));
-      path(ctx, points, stroke, `rgba(43,91,168,${0.15 + 0.29 * emphasis})`, 1.5);
-      label(ctx, value, ...position, '#183861', 15);
+      path(ctx, points, stroke, `rgba(56,189,248,${0.16 + 0.32 * emphasis})`, 1.5);
+      label(ctx, value, ...position, '#f0f9ff', 15);
     });
-    path(ctx, [left, right, top], '#183861', '#f8fbff', 1.8);
+    path(ctx, [left, right, top], '#bae6fd', 'rgba(14,28,56,.85)', 1.8);
     path(ctx, [[131, 90], [141, 90], [141, 100]], stroke);
-    label(ctx, 'a² + b² = c²', 270, 77, '#183861', 18);
-    label(ctx, '9 + 16 = 25', 270, 101, stroke, 14);
+    label(ctx, 'a² + b² = c²', 270, 77, '#f0f9ff', 18);
+    label(ctx, '9 + 16 = 25', 270, 101, '#7dd3fc', 14);
   }
 
   function physics(ctx, progress) {
@@ -56,29 +56,29 @@
     const incoming = [centre - Math.tan(incidence) * 55, 28];
     const outgoing = [centre + Math.tan(refraction) * 63, 146];
     const contact = [centre, boundary];
-    const ink = '#0e7166';
-    ctx.fillStyle = '#0e71661a';
+    const ink = '#2dd4bf';
+    ctx.fillStyle = 'rgba(45,212,191,.13)';
     ctx.fillRect(28, boundary, 304, 65);
-    path(ctx, [[28, boundary], [332, boundary]], '#2d6c65', null, 1.2);
+    path(ctx, [[28, boundary], [332, boundary]], '#5eead4', null, 1.2);
     ctx.setLineDash([4, 4]);
-    path(ctx, [[centre, 17], [centre, 150]], '#698481');
+    path(ctx, [[centre, 17], [centre, 150]], 'rgba(148,163,184,.55)');
     ctx.setLineDash([]);
     path(ctx, [incoming, contact, outgoing], ink, null, 2.8);
     const leg = progress < 0.5 ? [incoming, contact] : [contact, outgoing];
     const travel = (progress * 2) % 1;
     if (progress < 1) {
-      ctx.fillStyle = '#c63a2c';
+      ctx.fillStyle = '#fb7185';
       ctx.beginPath();
-      ctx.arc(leg[0][0] + (leg[1][0] - leg[0][0]) * travel, leg[0][1] + (leg[1][1] - leg[0][1]) * travel, 3.5, 0, 2 * Math.PI);
+      ctx.arc(leg[0][0] + (leg[1][0] - leg[0][0]) * travel, leg[0][1] + (leg[1][1] - leg[0][1]) * travel, 3.8, 0, 2 * Math.PI);
       ctx.fill();
     }
-    label(ctx, '空氣', 293, 58, '#315d57', 13);
-    label(ctx, '玻璃', 293, 109, '#315d57', 13);
+    label(ctx, '空氣', 293, 58, '#99f6e4', 13);
+    label(ctx, '玻璃', 293, 109, '#99f6e4', 13);
   }
 
   const table = [['N', 'O', 'F'], ['P', 'S', 'Cl'], ['As', 'Se', 'Br']];
   function chemistry(ctx, progress) {
-    const accent = '#9a5a0e';
+    const accent = '#fbbf24';
     const moving = Math.min(2, Math.floor(progress * 3));
     for (let row = 0; row < table.length; row++) {
       for (let column = 0; column < table[row].length; column++) {
@@ -86,13 +86,13 @@
         const y = 32 + row * 38;
         const group = column === 1;
         const highlight = group && (row === moving || progress === 1);
-        const fill = highlight ? '#f2ca83' : group ? '#f8e5c2' : '#fffbf2';
-        path(ctx, [[x, y], [x + 52, y], [x + 52, y + 34], [x, y + 34]], group ? accent : '#cab292', fill, group ? 1.35 : 1);
-        label(ctx, table[row][column], x + 26, y + 17, group ? '#5d3511' : '#674d36', group ? 18 : 14);
+        const fill = highlight ? 'rgba(245,158,11,.36)' : group ? 'rgba(245,158,11,.16)' : 'rgba(15,28,56,.82)';
+        path(ctx, [[x, y], [x + 52, y], [x + 52, y + 34], [x, y + 34]], group ? accent : 'rgba(148,163,184,.38)', fill, group ? 1.45 : 1);
+        label(ctx, table[row][column], x + 26, y + 17, group ? '#fef08a' : '#cbd5e1', group ? 18 : 14);
       }
     }
     for (const [column, number] of [15, 16, 17].entries()) {
-      label(ctx, String(number), 122 + column * 56, 19, column === 1 ? accent : '#765c40', 12);
+      label(ctx, String(number), 122 + column * 56, 19, column === 1 ? accent : '#94a3b8', 12);
     }
   }
 

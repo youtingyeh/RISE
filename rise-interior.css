@@ -1,41 +1,111 @@
-/* Public learning pages and account/workspace layouts. */
+/* Public learning pages and account/workspace layouts — Deep-Space Dark Tech HUD. */
 .rise-science-overview{padding-top:clamp(28px,5vw,62px)}
-.rise-module-guide,.rise-resource-outcomes{border:1px solid var(--rule);border-radius:10px;padding:clamp(18px,3vw,30px);background:var(--paper)}
-.rise-module-guide{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;margin:34px 0;background:var(--paper-2)}
+.rise-module-guide,.rise-resource-outcomes{
+  border:1px solid var(--rule);
+  border-radius:12px;
+  padding:clamp(18px,3vw,30px);
+  background:linear-gradient(165deg,rgba(15,28,56,.84),rgba(8,16,34,.9));
+  box-shadow:var(--inner-highlight);
+}
+.rise-module-guide{
+  display:grid;
+  grid-template-columns:1.15fr 1fr;
+  gap:22px;
+  align-items:center;
+  margin:34px 0;
+}
 .rise-module-guide h2,.rise-topic-section h2,.rise-resource-outcomes h2{margin-top:0}
 .rise-module-guide ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.rise-module-guide li{padding:8px 12px;border-left:3px solid var(--cobalt);background:#fff;font-weight:650}
+.rise-module-guide li{
+  padding:9px 14px;
+  border:1px solid var(--rule);
+  border-left:3px solid var(--cobalt);
+  border-radius:0 8px 8px 0;
+  background:rgba(7,14,30,.75);
+  color:var(--ink);
+  font-weight:650;
+}
 .rise-topic-section{margin-top:34px}
 
-.video-card .video-cover{overflow:hidden;background:var(--paper-2);padding:0}
+.video-card .video-cover{overflow:hidden;background:#071022;padding:0}
 .video-card .video-body>.small{margin-inline-end:8px}
-.rise-video-filters{border:1px solid var(--rule);border-radius:10px;padding:16px;background:var(--paper-2)}
+.rise-video-filters{
+  border:1px solid var(--rule-strong);
+  border-radius:12px;
+  padding:18px;
+  background:rgba(11,21,43,.84);
+  box-shadow:var(--inner-highlight);
+}
 .rise-filter-toggle{display:none}
-.rise-resource-entrances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
-.rise-resource-entry{display:grid;gap:5px;padding:18px 20px;border:1px solid var(--rule);border-left:4px solid var(--cobalt);border-radius:8px;background:var(--paper-2);color:var(--ink)}
+.rise-resource-entrances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.rise-resource-entry{
+  display:grid;
+  gap:6px;
+  padding:18px 20px;
+  border:1px solid var(--rule);
+  border-left:4px solid var(--cobalt);
+  border-radius:10px;
+  background:linear-gradient(160deg,rgba(14,27,54,.84),rgba(8,16,34,.9));
+  color:var(--ink);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
 .rise-resource-entry:nth-child(2){border-left-color:var(--teal)}
-.rise-resource-entry:hover{border-color:var(--ink);color:var(--ink);background:white}
+.rise-resource-entry:hover{
+  border-color:var(--cobalt);
+  color:#fff;
+  background:var(--surface-hover);
+  transform:translateY(-2px);
+  box-shadow:var(--glow-sm);
+}
 .rise-resource-entry strong{font-size:1.12rem}
 .rise-resource-entry span{font-size:.9rem;color:var(--muted)}
 .rise-resource-outcomes{margin-bottom:22px}
 .rise-resource-outcomes .actions{margin-block:12px 18px}
 
 /* Shared account and administration surfaces. */
-.rise-account-ui .auth-card{border-top:3px solid var(--rule-strong);box-shadow:0 8px 24px #1d2b4609}
-.rise-account-ui .auth-aside{border-top-color:var(--ink)}
-.rise-account-ui .auth-status:not(:empty){padding:10px 14px;margin:0 0 14px;border:1px solid var(--rule);border-left:3px solid var(--cobalt);border-radius:6px;background:var(--paper-2);line-height:1.55}
-.rise-account-ui .auth-status.error:not(:empty){border-left-color:var(--vermilion);background:#fff5f3}
+.rise-account-ui .auth-card{
+  border-top:2px solid var(--rule-strong);
+  box-shadow:0 12px 32px rgba(2,6,23,.55),var(--inner-highlight);
+}
+.rise-account-ui .auth-aside{border-top-color:var(--cobalt)}
+.rise-account-ui .auth-status:not(:empty){
+  padding:10px 14px;
+  margin:0 0 14px;
+  border:1px solid var(--rule-strong);
+  border-left:3px solid var(--cobalt);
+  border-radius:8px;
+  background:rgba(14,165,233,.12);
+  color:var(--ink);
+  line-height:1.55;
+}
+.rise-account-ui .auth-status.error:not(:empty){
+  border-color:rgba(251,113,133,.4);
+  border-left-color:var(--vermilion);
+  background:rgba(225,29,72,.16);
+  color:#ffe4e6;
+}
 .rise-account-ui .auth-status:empty{min-height:0;margin:0}
 .rise-account-ui .auth-field label{font-size:.92rem}
 .rise-account-ui :is(input,select,textarea)[aria-invalid=true]{border-color:var(--vermilion)}
 .rise-account-ui .auth-actions{column-gap:10px;row-gap:8px}
-.rise-account-ui .auth-notice{border-radius:6px}
-.rise-account-ui :is(.admin-table-wrap,.wf-table-wrap){border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
-.rise-account-ui :is(.admin-table-wrap,.wf-table-wrap) :is(td,th){padding:9px 10px}
+.rise-account-ui .auth-notice{border-radius:8px}
+.rise-account-ui :is(.admin-table-wrap,.wf-table-wrap){
+  border:1px solid var(--rule);
+  border-radius:10px;
+  background:rgba(9,18,38,.88);
+}
+.rise-account-ui :is(.admin-table-wrap,.wf-table-wrap) :is(td,th){padding:10px 12px}
 .rise-account-ui :is(.admin-table-wrap,.wf-table-wrap) tr:last-child td{border-bottom:0}
-.rise-account-ui .admin-filters{padding:12px;margin:16px 0;border:1px solid var(--rule);border-radius:8px;background:var(--paper-2);gap:10px}
-.rise-account-ui .admin-tool-link{box-shadow:0 4px 12px #1d2b460b}
-.rise-account-ui .auth-badge{border-radius:5px;font-weight:650}
+.rise-account-ui .admin-filters{
+  padding:14px;
+  margin:16px 0;
+  border:1px solid var(--rule);
+  border-radius:10px;
+  background:rgba(11,21,43,.84);
+  gap:12px;
+}
+.rise-account-ui .admin-tool-link{box-shadow:0 8px 22px rgba(2,6,23,.45),var(--inner-highlight)}
+.rise-account-ui .auth-badge{border-radius:999px;font-weight:650}
 
 @media(max-width:900px){
   .rise-video-filters>h2{display:none}
