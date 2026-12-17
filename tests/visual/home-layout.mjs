@@ -26,6 +26,7 @@ try {
   await page.goto('https://rise.test/index.html');
   await page.locator('.rise-concept-link.math').waitFor();
   assert.equal(await page.locator('.rise-concept-link').count(),3);
+  assert.equal(await page.locator('#question-demo + .rise-concept-band').count(),1);
   const menu = page.locator('.menu-button');
   const nav = page.locator('#main-nav');
   for (const width of [320,390,768,1024,1440]) {
@@ -61,7 +62,25 @@ try {
   assert.equal(await page.locator('[data-note="analysis"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-series-step]').click();
   assert.equal(await page.locator('[data-series-count]').textContent(),'2');
+  const sum = page.locator('[data-series-sum="geometric"]');
+  assert.equal(await sum.textContent(),'1.5');
+  const advance = n => page.locator('[data-series-step]').evaluate((button, steps) => {
+    for (let i = 0; i < steps; i++) button.click();
+  }, n);
+  await advance(14);
+  assert.equal(await sum.textContent(),'1.999969482421875');
+  await advance(48);
+  assert.equal(await sum.textContent(),'1.999999999999999999891579782751449556599254719913005828857421875');
+  assert(await page.locator('[data-series-step]').isDisabled());
+  for (const width of [320,390,768,1024,1440]) {
+    await page.setViewportSize({width,height:850});
+    assert(await page.locator('.rise-series, .rise-series-row, [data-series-sum]').evaluateAll(
+      nodes => nodes.every(el => el.scrollWidth <= el.clientWidth + 1)
+    ), 'Partial sum overflow at '+width);
+  }
   await page.locator('[data-series-reset]').click();
+  assert.equal(await sum.textContent(),'1');
+  console.log('PASS inquiry before sciences, exact 16- and 64-term sums, responsive wrapping');
   assert.equal(await page.locator('[data-series-count]').textContent(),'1');
   assert.deepEqual(errors,[]);
   console.log('PASS knot rotation, reset, feedback and partial sums');

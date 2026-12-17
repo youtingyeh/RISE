@@ -20,7 +20,7 @@
 
   --rule:rgba(96,165,250,.2);         /* 微光邊框 */
   --rule-strong:rgba(56,189,248,.4);  /* 強化發光框／表單外框 */
-  --grid:rgba(102,182,239,.085);         /* 24px 科技座標微網格（清晰呈現首頁重力透鏡彎曲） */
+  --grid:rgba(56,189,248,.2);         /* 24px 科技座標微網格（清晰呈現首頁重力透鏡彎曲） */
 
   --vermilion:#fb7185;        /* 助教批閱／動態焦點：珊瑚霓虹 */
   --vermilion-soft:rgba(251,113,133,.24);
@@ -1209,17 +1209,27 @@ body .auth-shell .wf-create-button{
 }
 .rise-series-axis span:first-child{position:absolute;left:40%;transform:translateX(-50%);color:#7dd3fc}
 .rise-series-row{
-  display:grid;
-  grid-template-columns:1fr auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
   gap:4px 12px;
   margin-top:7px;
   font-size:.8rem;
   color:var(--text);
 }
-.rise-series-row strong{font-variant-numeric:tabular-nums;font-family:var(--font-mono);color:var(--ink)}
+.rise-series-row strong{
+  max-width:100%;
+  min-width:0;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+  font-family:var(--font-mono);
+  color:var(--ink);
+  line-height:1.55;
+}
 .rise-series-track{
   position:relative;
-  grid-column:1/-1;
+  flex:0 0 100%;
   height:9px;
   background:rgba(4,8,20,.85);
   border:1px solid rgba(96,165,250,.22);
@@ -1545,18 +1555,21 @@ body .auth-shell .wf-create-button{
   padding-block:6px!important;min-height:36px;
 }
 .rise-utility #site-account-nav a{font-weight:600}
-.site-header{background:rgba(6,14,30,.95);box-shadow:none;border-color:var(--rule)}
+.site-header{
+  background:linear-gradient(110deg,rgba(11,27,51,.97),rgba(7,14,33,.97) 52%,rgba(21,20,55,.97));
+  box-shadow:0 7px 28px rgba(2,6,23,.55),0 1px 15px rgba(56,189,248,.08);
+}
+.site-header::after{
+  content:"";pointer-events:none;position:absolute;inset:auto 0 -1px;height:1px;
+  background:linear-gradient(90deg,transparent,#38bdf8a6 18%,#818cf878 72%,transparent);
+}
 body .site-header>.container{
   width:min(1200px,calc(100% - 64px));margin-inline:auto;
   flex-direction:row;align-items:center;justify-content:space-between;
   gap:0 26px;padding:12px 0!important;min-height:74px;
 }
 .site-header .brand{gap:12px}
-.site-header .brand strong{
-  font-size:1.78rem;letter-spacing:.08em;filter:none;
-  background:linear-gradient(105deg,#fafcff 20%,#84f5ee);
-  background-clip:text;-webkit-background-clip:text;
-}
+.site-header .brand strong{font-size:1.82rem;letter-spacing:.11em}
 .site-header .brand span{letter-spacing:.035em;font-size:.84rem;padding-left:12px}
 .site-header nav[aria-label="主要導覽"]{
   align-self:center;justify-content:flex-end;align-items:center;
@@ -1567,51 +1580,26 @@ body .site-header>.container{
 .site-header .rise-nav-panel{top:100%;max-height:min(65vh,32rem);overflow-y:auto}
 .site-header .rise-nav-panel a{white-space:normal}
 .site-header .rise-nav-panel a:focus-visible{outline-offset:-2px}
-body .page-heading,.privacy-hero,.rise-calendar-hero{
-  border-bottom-color:var(--rule);background-color:#081325;
-}
-.page-heading::after,.privacy-hero::after,.rise-calendar-hero::after{
-  background:linear-gradient(100deg,#091428 0%,rgba(9,20,40,.78) 39%,transparent 83%),
-    radial-gradient(ellipse at 88% 16%,rgba(32,200,214,.12),transparent 48%),
-    radial-gradient(ellipse at 77% 100%,rgba(100,115,240,.15),transparent 45%);
-}
-.page-heading h1{letter-spacing:.025em;text-shadow:none}
 body .auth-shell>.auth-heading:first-child,#join-main>.join-heading{padding-block:36px 30px}
 .auth-shell :is(input,select,textarea):focus-visible{outline:2px solid #75edee;outline-offset:3px}
-body .button:not(.secondary,.gold,.light),body .auth-shell button.auth-button:not(.secondary){
-  background:#73e6ed;color:#062236;border:1px solid #8ef2f5;
-  box-shadow:0 4px 18px rgba(45,208,223,.11);
-}
-body .button:not(.secondary,.gold,.light):hover,body .auth-shell button.auth-button:not(.secondary):hover{
-  color:#031829;background:#a0f7f2;box-shadow:0 5px 24px rgba(45,208,223,.2);
-}
-.button.secondary{border-color:#465d79;background:rgba(15,30,51,.66)}
 body .section{padding-block:clamp(48px,5.2vw,72px)}
 body .section-heading h2,.rise-example h2,.rise-section-intro h2,.rise-community h2{
   font-size:clamp(1.6rem,2.6vw,2.1rem);letter-spacing:.02em;line-height:1.4;margin:0;
 }
-body .eyebrow{font-size:.75rem;letter-spacing:.14em;color:#7dddea}
-body .eyebrow::before{box-shadow:none}
-.rise-track,.rise-track.questioning,.rise-community,.rise-links>a{
-  border-radius:14px;box-shadow:var(--inner-highlight);
-}
-.rise-track,.rise-track.questioning{border-top-color:var(--rule-strong)}
-.rise-track.questioning{border-top-color:rgba(251,133,168,.46)}
-.rise-track .track-no{border:0;border-radius:6px}
-.rise-track .track-tags{gap:0}
-.rise-track .track-tags span{padding:0;background:none;border:none;color:var(--muted)}
-.rise-track .track-tags span+span::before{content:'·';margin-inline:10px}
-.site-footer{border-top:1px solid var(--rule);background:#050c19}
-
-/* Geometric model and introduction */
-.rise-hero{background-color:#071123;border-color:var(--rule)}
+/* Keep the original luminous grid visible around the interactive model. */
 .rise-hero::after{
-  mix-blend-mode:normal;
   background:
-    radial-gradient(ellipse 33% 61% at 81% 63%,rgba(93,77,226,.18),transparent),
-    radial-gradient(ellipse 35% 66% at 65% 29%,rgba(2,185,211,.15),transparent),
-    linear-gradient(92deg,rgba(7,17,35,.78),transparent 57%),
-    linear-gradient(0deg,#071123,transparent 16%);
+    radial-gradient(ellipse 44% 72% at 13% 36%,#0e90ed33,transparent 72%),
+    radial-gradient(ellipse 22% 52% at 65% 35%,#13c7ff36,transparent 80%),
+    radial-gradient(ellipse 37% 72% at 84% 70%,#6e48fa4d,transparent 74%);
+}
+.rise-hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 39% 21%,#c4eeff 0 .8px,transparent 1.3px) 0 0/243px 157px,
+    radial-gradient(circle at 74% 69%,#bba7ff 0 1px,transparent 1.6px) 0 0/293px 211px,
+    radial-gradient(circle at 30% 52%,#88cfff 0 .65px,transparent 1.3px) 0 0/121px 153px;
+  mask-image:linear-gradient(100deg,transparent 18%,black 74%);
 }
 .rise-hero-grid{
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -1619,16 +1607,17 @@ body .eyebrow::before{box-shadow:none}
 }
 .rise-welcome{padding-block:16px;position:relative;z-index:1}
 .rise-hero .edition{
-  display:flex;gap:12px;padding:0;margin:0 0 23px;border:0;background:none;
-  box-shadow:none;color:#90eaf1;font-weight:600;letter-spacing:.08em;
+  gap:6px 10px;letter-spacing:.055em;color:#cfebff;
+  border-color:#38bdf86e;background:linear-gradient(105deg,#0b2949ed,#151c41de);
 }
-.rise-hero .edition::before{content:'';width:32px;height:2px;background:#63dedc}
+.rise-hero .edition::before{
+  content:'';flex:none;width:7px;height:7px;border-radius:50%;background:#5eead4;
+  box-shadow:0 0 12px #2dd4bf;
+}
 .rise-hero h1{
-  font-size:clamp(2.35rem,4.42vw,3.8rem);line-height:1.26;
-  margin-bottom:22px;color:#f6faff;background:none;filter:none;letter-spacing:.015em;
-}
-.rise-hero h1 em{
-  color:transparent;background:linear-gradient(95deg,#82f4e7,#7dd5ff 56%,#c5c5ff);
+  font-size:clamp(2.35rem,4.6vw,4rem);line-height:1.26;
+  margin-bottom:22px;letter-spacing:.015em;
+  background:linear-gradient(135deg,#fff 28%,#a1e8ff 74%,#b6bbff);
   background-clip:text;-webkit-background-clip:text;
 }
 .rise-hero .intro{
@@ -1641,11 +1630,11 @@ body .eyebrow::before{box-shadow:none}
 .rise-hero .actions:has(a:not(.rise-try,.rise-feature-hidden)) .rise-try{display:none}
 .rise-model{
   margin:0;position:relative;min-width:0;isolation:isolate;
-  background:radial-gradient(ellipse closest-side,#18487966,transparent);
+  background:radial-gradient(ellipse closest-side,#162663b3,transparent);
 }
 #rise-knot,.knot-orbits{display:block;width:100%;aspect-ratio:600/440;height:auto}
 .knot-orbits{
-  position:absolute;inset:0;pointer-events:none;z-index:-1;color:#7bd5ff59;
+  position:absolute;inset:0;pointer-events:none;z-index:-1;color:#8cdfff96;
   background:
     radial-gradient(circle at 7% 72%,#94f7ff 0 2px,transparent 3px),
     radial-gradient(circle at 93% 28%,#94f7ff 0 3px,transparent 4px),
@@ -1657,7 +1646,9 @@ body .eyebrow::before{box-shadow:none}
   border:1px solid currentColor;border-radius:50%;transform:rotate(-21deg);
 }
 .knot-orbits::after{inset:28% 6%;border-style:dashed;opacity:.7;transform:rotate(24deg)}
-#rise-knot{cursor:grab;touch-action:pan-y;outline-offset:-5px;border-radius:18px}
+#rise-knot{
+  filter:drop-shadow(0 0 6px #42d7ff66) drop-shadow(0 0 21px #6973ff70);
+  cursor:grab;touch-action:pan-y;outline-offset:-5px;border-radius:18px}
 #rise-knot:active{cursor:grabbing}
 .rise-model figcaption{
   display:flex;align-items:center;justify-content:center;gap:13px;
@@ -1670,50 +1661,81 @@ body .eyebrow::before{box-shadow:none}
   text-decoration:underline;text-underline-offset:4px;text-decoration-color:#5189a6;
 }
 .knot-reset:hover{color:white}
-.rise-hero-foot{align-items:center;gap:10px;padding-block:12px;border:0}
+.rise-hero-foot{align-items:center;gap:10px;padding-block:12px}
+.rise-jump{font-weight:650;text-shadow:0 0 12px #38bdf876}
 .rise-hero-foot span::before{content:none}
-.rise-jump{display:inline-flex;align-items:center;gap:12px;color:#c0d7ee;padding-block:6px}
+.rise-jump{display:inline-flex;align-items:center;gap:12px;color:#a1eaff;padding-block:6px}
 .rise-jump span{color:#74e6f5;font-size:1.18em}
 .rise-hero-foot .rise-lens-controls{font:400 .79rem/1.6 var(--font-sans);letter-spacing:.02em}
 
 /* Subject diagrams and question workshop */
-body .rise-concept-band{
-  background:linear-gradient(180deg,#0a1529,#081122);border:0;
-}
-body[data-page=home] .rise-concept-band{padding-block:40px 24px}
-body .rise-concept-list{gap:20px;padding-block:8px 12px}
+body[data-page=home] .rise-concept-band{padding-block:48px 30px}
+body .rise-concept-list{gap:22px;padding-block:8px 12px}
 body .rise-concept-list .rise-concept-link{
-  padding:18px 18px 22px;background:#0e1c32;border-color:#253952;
-  box-shadow:none;border-radius:16px;
+  padding:18px 18px 22px;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%,color-mix(in srgb,var(--concept-ink) 16%,transparent),transparent),
+    linear-gradient(160deg,#0e1d38,#081024);
+  border-color:color-mix(in srgb,var(--concept-ink) 35%,#162342);
+  box-shadow:0 12px 32px #02061785,inset 0 2px var(--concept-ink),0 0 24px color-mix(in srgb,var(--concept-ink) 9%,transparent);
 }
 body .rise-concept-list .rise-concept-link:is(:hover,:focus-visible){
-  border-color:var(--concept-ink);box-shadow:0 12px 24px #02091655;
+  border-color:var(--concept-ink);
+  box-shadow:0 16px 32px #020617a1,inset 0 2px var(--concept-ink),0 0 30px color-mix(in srgb,var(--concept-ink) 22%,transparent);
 }
 .rise-concept-list .rise-concept-canvas{
-  background:linear-gradient(140deg,#08162c,#091428);border:0;
+  border-color:color-mix(in srgb,var(--concept-ink) 20%,transparent);
 }
 .rise-concept-list .rise-concept-copy{padding:17px 4px 0}
 .rise-concept-list .rise-concept-copy h3{font-size:1.48rem}
 .rise-concept-list .rise-concept-copy .text-link{color:var(--concept-ink)}
-.rise-example{scroll-margin-top:105px}
+.rise-example{scroll-margin-top:118px}
+body .section.rise-example{padding-top:clamp(32px,3vw,48px)}
 .rise-example .rise-prompt-card{
-  margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:0;
-  padding:0;border-radius:16px;box-shadow:none;backdrop-filter:none;
-  background:linear-gradient(120deg,#102341,#0b182e);border-color:#314661;
+  margin-top:24px;display:grid;grid-template-columns:1fr 1fr;
+  padding:0;border-radius:16px;
+  background:
+    radial-gradient(ellipse 46% 70% at 94% 5%,#672f6554,transparent),
+    radial-gradient(ellipse 58% 91% at 0% 0%,#08599552,transparent),
+    linear-gradient(120deg,#0b1b35,#0a142c 55%,#171632);
 }
-.rise-example .rise-prompt-card::before{content:none}
-.rise-experiment,.rise-annotations{padding:clamp(24px,3vw,40px);min-width:0}
-.rise-annotations{border-left:1px solid var(--rule)}
+.rise-example .rise-prompt-card::before{
+  background:linear-gradient(90deg,transparent,#38bdf8 16%,#818cf8 52%,#fb85b0 85%,transparent);
+  box-shadow:0 0 16px #7486fc88;
+}
+.rise-experiment,.rise-annotations{padding:clamp(22px,2.6vw,36px);min-width:0}
+.rise-annotations{border-left:1px solid #989cf74a}
 .rise-example .rise-sheet-meta{font:500 .84rem/1.65 var(--font-sans);letter-spacing:.02em}
 .rise-sheet-meta strong{font-size:1rem}
 .rise-annotations .rise-sheet-meta strong{color:#ffa7bc}
-.rise-annotations .rise-sheet-meta strong::before{background:#ff90ab;box-shadow:none}
-.rise-sheet-meta strong::before{box-shadow:none}
+.rise-annotations .rise-sheet-meta strong::before{background:#ff90ab;box-shadow:0 0 12px #ff719d}
+.rise-annotations .rise-sheet-notes{display:grid;gap:12px;margin-top:20px}
+.rise-annotations .rise-sheet-notes li{border:0}
+.rise-annotations .rise-note{
+  --tint:#7dd3fc;
+  background:color-mix(in srgb,var(--tint) 6%,#0d1731);
+  border:1px solid color-mix(in srgb,var(--tint) 23%,transparent);
+  border-left:3px solid var(--tint);
+}
+.rise-annotations [data-note=improvement]{--tint:#fcd180}
+.rise-annotations [data-note=followup]{--tint:#ff98b6}
+.rise-annotations .rise-note:is(:hover,:focus-visible,[data-ink-active]){
+  background:color-mix(in srgb,var(--tint) 13%,#0d1731);
+  border-color:var(--tint);box-shadow:0 0 14px color-mix(in srgb,var(--tint) 13%,transparent);
+}
+.rise-mark-stroke[data-ink-active]{--vermilion-soft:#38bdf863}
+.rise-mark-wave[data-ink-active]{text-decoration-color:#fcd180}
+.rise-example [data-series-sum=geometric]{color:#82deff}
+.rise-example [data-series-sum=harmonic]{color:#ffa7bc}
+.rise-example .rise-series-plot{
+  margin:10px 0 14px;padding:6px 16px 16px;background:#040b1c9c;
+  border:1px solid #60a5fa45;border-radius:10px;
+}
 .rise-example .rise-sheet-question{font:600 clamp(1.12rem,1.7vw,1.38rem)/1.8 var(--font-sans)}
 .rise-annotations li:first-child{border:0}
-.rise-example .rise-note{grid-template-columns:4.7em minmax(0,1fr);padding:14px 6px;gap:10px}
-.rise-example .rise-note-kind{color:#ffa2b9;font:600 .91rem/1.7 var(--font-sans)}
-.rise-example .rise-note-copy{font:400 1rem/1.75 var(--font-sans);color:var(--text)}
+.rise-example .rise-note{grid-template-columns:4.7em minmax(0,1fr);padding:14px;gap:10px}
+.rise-example .rise-note-kind{color:var(--tint);font:600 .91rem/1.7 var(--font-sans)}
+.rise-example .rise-note-copy{font:400 1rem/1.75 var(--font-sans);color:#e2e9fa}
 .rise-example .rise-series{border-bottom:none;margin:0;padding-bottom:0}
 .rise-example .rise-series-actions button{min-height:42px;font-size:.88rem}
 .rise-example .rise-series-actions button:disabled{opacity:.58}
@@ -1746,7 +1768,7 @@ body .rise-concept-list .rise-concept-link:is(:hover,:focus-visible){
   .site-header nav[aria-label="主要導覽"]{justify-content:flex-start}
   .rise-hero-grid{grid-template-columns:1.1fr 1fr}
   .rise-hero .edition{font-size:.77rem;letter-spacing:.04em;gap:8px}
-  .rise-hero .edition::before{width:23px}
+  .rise-hero .edition{padding-inline:10px}
   .rise-hero .button{padding-inline:13px;gap:9px;font-size:.9rem}
   .rise-example .rise-note{grid-template-columns:1fr;gap:3px}
   body .rise-concept-list{gap:12px}
@@ -1775,7 +1797,7 @@ body .rise-concept-list .rise-concept-link:is(:hover,:focus-visible){
   .rise-model{width:min(100%,420px);margin-inline:auto}
   .rise-model figcaption{font-size:.78rem}
   .knot-reset{padding-block:12px}
-  .rise-hero::after{background:radial-gradient(ellipse 65% 34% at 55% 75%,#3756bc42,transparent),linear-gradient(180deg,#0711239c,transparent)}
+  .rise-hero::after{background:radial-gradient(ellipse 65% 34% at 58% 73%,#6556ec5e,transparent),radial-gradient(ellipse 60% 44% at 16% 15%,#189cf12c,transparent)}
   .rise-hero-foot{justify-content:center;padding-block:6px 14px}
   .rise-hero-foot .rise-lens-controls{margin-inline:auto}
   body .rise-concept-list{gap:16px}
@@ -1788,7 +1810,7 @@ body .rise-concept-list .rise-concept-link:is(:hover,:focus-visible){
   .rise-example{scroll-margin-top:0}
   body .section{padding-block:40px}
   .rise-track,.rise-track.questioning,.rise-community{padding:22px}
-  .rise-hero .edition{flex-wrap:nowrap}
+  .rise-hero .edition{flex-wrap:nowrap;letter-spacing:.025em}
 }
 @media(max-width:560px){
   .rise-utility .demo-bar span{display:block;line-height:1.45;font-size:.66rem}

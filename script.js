@@ -1303,7 +1303,6 @@ function setupCalendar() {
           <p class="rise-lens-controls" hidden>點選背景固定引力井，按 Esc 或<button type="button" data-clear-lens disabled>清除</button></p>
         </div>
       </section>
-      <section class="section rise-concept-band" data-site-feature="science"><div class="container">${sectionHeading("EXPLORE THE SCIENCES","探索三門學科","science.html","科學探索總覽 →")}<div class="rise-concept-list">${subjectCards(true)}</div><div class="rise-wave-controls"><button type="button" class="rise-concept-replay rise-wave-toggle" hidden>暫停動畫</button></div></div></section>
       <section class="section container rise-example" id="question-demo" aria-labelledby="example-title">
         <p class="eyebrow">INQUIRY IN PRACTICE</p>
         <h2 id="example-title">一個問題，三種回饋</h2>
@@ -1333,6 +1332,7 @@ function setupCalendar() {
           </div>
         </div>
       </section>
+      <section class="section rise-concept-band" data-site-feature="science"><div class="container">${sectionHeading("EXPLORE THE SCIENCES","探索三門學科","science.html","科學探索總覽 →")}<div class="rise-concept-list">${subjectCards(true)}</div><div class="rise-wave-controls"><button type="button" class="rise-concept-replay rise-wave-toggle" hidden>暫停動畫</button></div></div></section>
       <section class="section container">
         <div class="rise-section-intro"><div><p class="eyebrow">TWO TRACKS, ONE JOURNEY</p><h2>思考，從兩條路一起出發。</h2></div><p>數理訓練讓想法有依據，提問練習讓理解更深入。兩條主軸相互支持，將知識轉化為可以帶走的能力。</p></div>
         <div class="rise-tracks">
@@ -1404,11 +1404,18 @@ function setupCalendar() {
     let terms = 1;
     let harmonic = 1;
 
+    // S_n = 2 − 1/2ᵏ = 1 + (10ᵏ − 5ᵏ)/10ᵏ, k = n − 1.
+    // Use integer arithmetic for the label so even the 64th sum stays below 2.
+    function geometricDecimal(n) {
+      if (n === 1) return "1";
+      const k = BigInt(n - 1);
+      return "1." + (10n ** k - 5n ** k).toString();
+    }
+
     function update() {
       const geometric = 2 - 2 ** (1 - terms);
       count.textContent = terms;
-      const geometricLabel = format.format(geometric);
-      sums[0].textContent = geometricLabel === "2" ? "接近 2" : geometricLabel;
+      sums[0].textContent = geometricDecimal(terms);
       sums[1].textContent = format.format(harmonic);
       bars[0].style.width = `${geometric * 20}%`;
       bars[1].style.width = `${harmonic * 20}%`;
