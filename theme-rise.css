@@ -16,11 +16,11 @@
 
   --ink:#edf4ff;              /* 星光白：主標題與重點文字 */
   --text:#bfd0ea;             /* 冷銀藍：高可讀性內文 */
-  --muted:#7d94ba;            /* 儀表次要資訊與時間戳 */
+  --muted:#98afcd;            /* 儀表次要資訊與時間戳 */
 
   --rule:rgba(96,165,250,.2);         /* 微光邊框 */
   --rule-strong:rgba(56,189,248,.4);  /* 強化發光框／表單外框 */
-  --grid:rgba(56,189,248,.2);         /* 24px 科技座標微網格（清晰呈現首頁重力透鏡彎曲） */
+  --grid:rgba(102,182,239,.085);         /* 24px 科技座標微網格（清晰呈現首頁重力透鏡彎曲） */
 
   --vermilion:#fb7185;        /* 助教批閱／動態焦點：珊瑚霓虹 */
   --vermilion-soft:rgba(251,113,133,.24);
@@ -1526,6 +1526,274 @@ body .auth-shell .wf-create-button{
   .rise-note{grid-template-columns:1fr;gap:4px}
   .rise-community-list>div{grid-template-columns:1fr;gap:4px}
 }
+/* Shared navigation and public pages */
+.rise-utility{
+  display:flex;align-items:center;gap:14px;
+  padding-inline:max(32px,(100% - 1200px)/2);
+  background:var(--bg-void);border-bottom:1px solid var(--rule);
+}
+.rise-utility .demo-bar{
+  flex:none;background:none;border:0;padding:0;color:#a0b4cd;
+  font-size:.76rem;line-height:1.5;
+}
+.rise-utility .demo-bar::before{
+  content:'';display:inline-block;width:6px;height:6px;
+  margin:0 9px 2px 0;border-radius:50%;background:var(--amber);
+}
+.rise-utility #site-account-nav{
+  width:auto;margin:0 0 0 auto;min-width:0;gap:4px 18px!important;
+  padding-block:6px!important;min-height:36px;
+}
+.rise-utility #site-account-nav a{font-weight:600}
+.site-header{background:rgba(6,14,30,.95);box-shadow:none;border-color:var(--rule)}
+body .site-header>.container{
+  width:min(1200px,calc(100% - 64px));margin-inline:auto;
+  flex-direction:row;align-items:center;justify-content:space-between;
+  gap:0 26px;padding:12px 0!important;min-height:74px;
+}
+.site-header .brand{gap:12px}
+.site-header .brand strong{
+  font-size:1.78rem;letter-spacing:.08em;filter:none;
+  background:linear-gradient(105deg,#fafcff 20%,#84f5ee);
+  background-clip:text;-webkit-background-clip:text;
+}
+.site-header .brand span{letter-spacing:.035em;font-size:.84rem;padding-left:12px}
+.site-header nav[aria-label="主要導覽"]{
+  align-self:center;justify-content:flex-end;align-items:center;
+  width:auto;gap:0 clamp(14px,1.6vw,28px)!important;
+}
+.site-header nav[aria-label="主要導覽"]>a,
+.site-header .rise-nav-group>button{font-size:.91rem;white-space:nowrap}
+.site-header .rise-nav-panel{top:100%;max-height:min(65vh,32rem);overflow-y:auto}
+.site-header .rise-nav-panel a{white-space:normal}
+.site-header .rise-nav-panel a:focus-visible{outline-offset:-2px}
+body .page-heading,.privacy-hero,.rise-calendar-hero{
+  border-bottom-color:var(--rule);background-color:#081325;
+}
+.page-heading::after,.privacy-hero::after,.rise-calendar-hero::after{
+  background:linear-gradient(100deg,#091428 0%,rgba(9,20,40,.78) 39%,transparent 83%),
+    radial-gradient(ellipse at 88% 16%,rgba(32,200,214,.12),transparent 48%),
+    radial-gradient(ellipse at 77% 100%,rgba(100,115,240,.15),transparent 45%);
+}
+.page-heading h1{letter-spacing:.025em;text-shadow:none}
+body .auth-shell>.auth-heading:first-child,#join-main>.join-heading{padding-block:36px 30px}
+.auth-shell :is(input,select,textarea):focus-visible{outline:2px solid #75edee;outline-offset:3px}
+body .button:not(.secondary,.gold,.light),body .auth-shell button.auth-button:not(.secondary){
+  background:#73e6ed;color:#062236;border:1px solid #8ef2f5;
+  box-shadow:0 4px 18px rgba(45,208,223,.11);
+}
+body .button:not(.secondary,.gold,.light):hover,body .auth-shell button.auth-button:not(.secondary):hover{
+  color:#031829;background:#a0f7f2;box-shadow:0 5px 24px rgba(45,208,223,.2);
+}
+.button.secondary{border-color:#465d79;background:rgba(15,30,51,.66)}
+body .section{padding-block:clamp(48px,5.2vw,72px)}
+body .section-heading h2,.rise-example h2,.rise-section-intro h2,.rise-community h2{
+  font-size:clamp(1.6rem,2.6vw,2.1rem);letter-spacing:.02em;line-height:1.4;margin:0;
+}
+body .eyebrow{font-size:.75rem;letter-spacing:.14em;color:#7dddea}
+body .eyebrow::before{box-shadow:none}
+.rise-track,.rise-track.questioning,.rise-community,.rise-links>a{
+  border-radius:14px;box-shadow:var(--inner-highlight);
+}
+.rise-track,.rise-track.questioning{border-top-color:var(--rule-strong)}
+.rise-track.questioning{border-top-color:rgba(251,133,168,.46)}
+.rise-track .track-no{border:0;border-radius:6px}
+.rise-track .track-tags{gap:0}
+.rise-track .track-tags span{padding:0;background:none;border:none;color:var(--muted)}
+.rise-track .track-tags span+span::before{content:'·';margin-inline:10px}
+.site-footer{border-top:1px solid var(--rule);background:#050c19}
+
+/* Geometric model and introduction */
+.rise-hero{background-color:#071123;border-color:var(--rule)}
+.rise-hero::after{
+  mix-blend-mode:normal;
+  background:
+    radial-gradient(ellipse 33% 61% at 81% 63%,rgba(93,77,226,.18),transparent),
+    radial-gradient(ellipse 35% 66% at 65% 29%,rgba(2,185,211,.15),transparent),
+    linear-gradient(92deg,rgba(7,17,35,.78),transparent 57%),
+    linear-gradient(0deg,#071123,transparent 16%);
+}
+.rise-hero-grid{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:12px;padding-block:clamp(28px,3.5vw,52px) 18px;
+}
+.rise-welcome{padding-block:16px;position:relative;z-index:1}
+.rise-hero .edition{
+  display:flex;gap:12px;padding:0;margin:0 0 23px;border:0;background:none;
+  box-shadow:none;color:#90eaf1;font-weight:600;letter-spacing:.08em;
+}
+.rise-hero .edition::before{content:'';width:32px;height:2px;background:#63dedc}
+.rise-hero h1{
+  font-size:clamp(2.35rem,4.42vw,3.8rem);line-height:1.26;
+  margin-bottom:22px;color:#f6faff;background:none;filter:none;letter-spacing:.015em;
+}
+.rise-hero h1 em{
+  color:transparent;background:linear-gradient(95deg,#82f4e7,#7dd5ff 56%,#c5c5ff);
+  background-clip:text;-webkit-background-clip:text;
+}
+.rise-hero .intro{
+  max-width:28em;font-size:clamp(1rem,1.32vw,1.1rem);line-height:1.9;
+  margin:0;color:#bfcee3;text-wrap:pretty;
+}
+.rise-hero .actions{margin-top:28px;gap:12px}
+.rise-hero .button{min-height:48px;border-radius:9px;gap:14px;font-size:.97rem}
+.rise-hero .button:first-child::after{content:'→';font-size:1.25em;line-height:1}
+.rise-hero .actions:has(a:not(.rise-try,.rise-feature-hidden)) .rise-try{display:none}
+.rise-model{
+  margin:0;position:relative;min-width:0;isolation:isolate;
+  background:radial-gradient(ellipse closest-side,#18487966,transparent);
+}
+#rise-knot,.knot-orbits{display:block;width:100%;aspect-ratio:600/440;height:auto}
+.knot-orbits{position:absolute;inset:0;pointer-events:none;z-index:-1;color:#7bd5ff68;overflow:visible}
+#rise-knot{cursor:grab;touch-action:pan-y;outline-offset:-5px;border-radius:18px}
+#rise-knot:active{cursor:grabbing}
+.rise-model figcaption{
+  display:flex;align-items:center;justify-content:center;gap:13px;
+  color:#a8bdd7;font-size:.8rem;line-height:1.5;
+}
+.rise-model figcaption span{font-weight:650;color:#dcefff;letter-spacing:.12em}
+.rise-model figcaption span::after{content:'/';margin-left:13px;color:#5d779c}
+.knot-reset{
+  background:none;border:0;color:#84e4ee;font:inherit;padding:8px 2px;
+  text-decoration:underline;text-underline-offset:4px;text-decoration-color:#5189a6;
+}
+.knot-reset:hover{color:white}
+.rise-hero-foot{align-items:center;gap:10px;padding-block:12px;border:0}
+.rise-hero-foot span::before{content:none}
+.rise-jump{display:inline-flex;align-items:center;gap:12px;color:#c0d7ee;padding-block:6px}
+.rise-jump span{color:#74e6f5;font-size:1.18em}
+.rise-hero-foot .rise-lens-controls{font:400 .79rem/1.6 var(--font-sans);letter-spacing:.02em}
+
+/* Subject diagrams and question workshop */
+body .rise-concept-band{
+  background:linear-gradient(180deg,#0a1529,#081122);border:0;
+}
+body[data-page=home] .rise-concept-band{padding-block:40px 24px}
+body .rise-concept-list{gap:20px;padding-block:8px 12px}
+body .rise-concept-list .rise-concept-link{
+  padding:18px 18px 22px;background:#0e1c32;border-color:#253952;
+  box-shadow:none;border-radius:16px;
+}
+body .rise-concept-list .rise-concept-link:is(:hover,:focus-visible){
+  border-color:var(--concept-ink);box-shadow:0 12px 24px #02091655;
+}
+.rise-concept-list .rise-concept-canvas{
+  background:linear-gradient(140deg,#08162c,#091428);border:0;
+}
+.rise-concept-list .rise-concept-copy{padding:17px 4px 0}
+.rise-concept-list .rise-concept-copy h3{font-size:1.48rem}
+.rise-concept-list .rise-concept-copy .text-link{color:var(--concept-ink)}
+.rise-example{scroll-margin-top:105px}
+.rise-example .rise-prompt-card{
+  margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:0;
+  padding:0;border-radius:16px;box-shadow:none;backdrop-filter:none;
+  background:linear-gradient(120deg,#102341,#0b182e);border-color:#314661;
+}
+.rise-example .rise-prompt-card::before{content:none}
+.rise-experiment,.rise-annotations{padding:clamp(24px,3vw,40px);min-width:0}
+.rise-annotations{border-left:1px solid var(--rule)}
+.rise-example .rise-sheet-meta{font:500 .84rem/1.65 var(--font-sans);letter-spacing:.02em}
+.rise-sheet-meta strong{font-size:1rem}
+.rise-annotations .rise-sheet-meta strong{color:#ffa7bc}
+.rise-annotations .rise-sheet-meta strong::before{background:#ff90ab;box-shadow:none}
+.rise-sheet-meta strong::before{box-shadow:none}
+.rise-example .rise-sheet-question{font:600 clamp(1.12rem,1.7vw,1.38rem)/1.8 var(--font-sans)}
+.rise-annotations li:first-child{border:0}
+.rise-example .rise-note{grid-template-columns:4.7em minmax(0,1fr);padding:14px 6px;gap:10px}
+.rise-example .rise-note-kind{color:#ffa2b9;font:600 .91rem/1.7 var(--font-sans)}
+.rise-example .rise-note-copy{font:400 1rem/1.75 var(--font-sans);color:var(--text)}
+.rise-example .rise-series{border-bottom:none;margin:0;padding-bottom:0}
+.rise-example .rise-series-actions button{min-height:42px;font-size:.88rem}
+.rise-example .rise-series-actions button:disabled{opacity:.58}
+.rise-example .rise-series-row,.rise-example .rise-series-count{font-size:.9rem}
+@media(max-width:1050px){
+  body .site-header>.container{flex-wrap:wrap;gap:4px 16px}
+  .site-header nav[aria-label="主要導覽"]{gap:0 15px!important}
+  .site-header .brand{flex-shrink:1}
+  .site-header .brand span{max-width:8.3em}
+  .rise-hero h1{font-size:4.6vw}
+  .rise-hero .intro{max-width:25em}
+  .rise-hero .button{padding-inline:16px}
+}
+@media(max-width:900px){
+  body .site-header>.container{min-height:66px}
+  .site-header .nav-wrap .menu-button{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:44px;gap:9px;padding:8px 12px;font-size:.89rem;
+  }
+  .menu-button::before{content:'';height:2px;width:15px;background:currentColor;box-shadow:0 -5px,0 5px}
+  .menu-button[aria-expanded=true]::before{display:none}
+  .site-header .nav-wrap nav.main-nav:not(.open){display:none}
+  .site-header .nav-wrap nav.main-nav.open{
+    display:flex;flex-direction:column;align-items:stretch;
+    width:100%;max-height:65vh;overflow:auto;flex-wrap:nowrap;
+  }
+  .site-header .nav-wrap .rise-role-nav .rise-nav-group{width:100%;position:relative}
+  .site-header .nav-wrap .rise-nav-group>button{width:100%;justify-content:space-between;padding-right:8px}
+  .site-header .nav-wrap .rise-nav-panel{position:static;max-height:none;overflow:visible}
+  .site-header nav[aria-label="主要導覽"]{justify-content:flex-start}
+  .rise-hero-grid{grid-template-columns:1.1fr 1fr}
+  .rise-hero .edition{font-size:.77rem;letter-spacing:.04em;gap:8px}
+  .rise-hero .edition::before{width:23px}
+  .rise-hero .button{padding-inline:13px;gap:9px;font-size:.9rem}
+  .rise-example .rise-note{grid-template-columns:1fr;gap:3px}
+  body .rise-concept-list{gap:12px}
+  body .rise-concept-list .rise-concept-link{padding:12px}
+}
+@media(max-width:760px){
+  .rise-utility{padding-inline:18px}
+  .rise-utility .demo-bar{font-size:.72rem;max-width:52%}
+  .rise-utility .demo-bar span{display:inline}
+  .rise-utility #site-account-nav{gap:4px 12px!important;font-size:.8rem}
+  body .site-header>.container{width:calc(100% - 36px);padding-block:9px!important}
+  .site-header .brand strong{font-size:1.46rem}
+  .site-header .brand span{font-size:.76rem;letter-spacing:0;max-width:none;padding-left:9px}
+  .site-header .brand{gap:9px}
+  .site-header .nav-wrap nav.main-nav.open{gap:0!important}
+  .site-header .nav-wrap nav.main-nav.open>a{padding-block:12px}
+  .site-header nav[aria-label="主要導覽"]{gap:0 16px!important}
+  .site-header .rise-nav-panel{position:absolute}
+  .rise-hero-grid{grid-template-columns:1fr;gap:8px;padding:34px 0 0}
+  .rise-welcome{padding:0}
+  .rise-hero h1{font-size:clamp(1.9rem,8.8vw,3.15rem);line-height:1.28;margin:0 0 16px}
+  .rise-hero .edition{margin-bottom:16px}
+  .rise-hero .intro{max-width:32em;font-size:.96rem;line-height:1.8}
+  .rise-hero .actions{margin-top:20px;flex-direction:row;gap:10px}
+  .rise-hero .button{min-height:46px;font-size:.91rem;padding-inline:15px}
+  .rise-model{width:min(100%,420px);margin-inline:auto}
+  .rise-model figcaption{font-size:.78rem}
+  .knot-reset{padding-block:12px}
+  .rise-hero::after{background:radial-gradient(ellipse 65% 34% at 55% 75%,#3756bc42,transparent),linear-gradient(180deg,#0711239c,transparent)}
+  .rise-hero-foot{justify-content:center;padding-block:6px 14px}
+  .rise-hero-foot .rise-lens-controls{margin-inline:auto}
+  body .rise-concept-list{gap:16px}
+  body .rise-concept-list .rise-concept-link{padding:16px}
+  body .rise-concept-band .section-heading{flex-direction:row;align-items:end;gap:6px}
+  .rise-example .rise-prompt-card{grid-template-columns:1fr;margin-top:20px}
+  .rise-annotations{border:0;border-top:1px solid var(--rule)}
+  .rise-experiment,.rise-annotations{padding:20px}
+  .rise-example .rise-note{padding-block:12px}
+  .rise-example{scroll-margin-top:0}
+  body .section{padding-block:40px}
+  .rise-track,.rise-track.questioning,.rise-community{padding:22px}
+  .rise-hero .edition{flex-wrap:nowrap}
+}
+@media(max-width:560px){
+  .rise-utility .demo-bar span{display:block;line-height:1.45;font-size:.66rem}
+  .rise-utility .demo-bar{padding:5px 0}
+  .site-header .brand span{max-width:7.4em}
+  .site-header .nav-wrap .menu-button{padding-inline:10px}
+  .rise-hero .actions .button{flex:1 0 auto}
+}
+@media(max-width:365px){
+  .site-header .nav-wrap .menu-button{font-size:.8rem;padding-inline:7px}
+  .site-header .brand strong{font-size:1.24rem}
+  .site-header .brand span{font-size:.69rem}
+  .rise-hero .button{padding-inline:9px;font-size:.86rem}
+  .rise-hero .edition{font-size:.73rem}
+}
+@media print{.rise-model,.rise-utility,.rise-hero-foot,.rise-hero .actions{display:none}.rise-hero h1 em{color:#111}}
+
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}

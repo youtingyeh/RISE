@@ -201,16 +201,8 @@
     return `
       <a class="skip-link" href="#main">跳至主要內容</a>
 
-      ${
-        D.demo
-          ? `<div class="demo-bar">
-               範例網站
-               <span>｜內容、團隊與日程尚未正式公布</span>
-             </div>`
-          : ""
-      }
-
-      <div style="background:var(--strip,#132d4c);color:white">
+      <div class="rise-utility">
+        ${D.demo ? '<div class="demo-bar">範例網站<span>｜內容、團隊與日程尚未正式公布</span></div>' : ""}
         <nav
           class="container"
           id="site-account-nav"
@@ -1294,21 +1286,41 @@ function setupCalendar() {
     return `
       <section class="rise-hero">
         <div class="container rise-hero-grid">
-          <div>
-            <p class="edition"><strong>《數思新生》</strong>青少年數理能力暨提問力雙軌培育計畫</p>
-            <h1>讓每一次提問，<br>成為理解的起點。</h1>
-            <p class="intro">不只學會答案，更要看見思考的過程。從數理推演到追問未知，練習把直覺化為理由，把好奇化為值得探索的問題。</p>
-            <div class="actions">${link("science.html","開始科學探索","button")}${link("questions.html","提出我的問題","button secondary")}</div>
+          <div class="rise-welcome">
+            <p class="edition">青少年數理能力暨提問力雙軌培育計畫</p>
+            <h1>讓每一次提問，<br><em>成為理解的起點。</em></h1>
+            <p class="intro">從數學、物理與化學出發，寫下你的推理，說出卡住的地方，和助教、老師一起找出下一個值得追問的問題。</p>
+            <div class="actions">${link("science.html","開始科學探索","button")}${link("questions.html","提出我的問題","button secondary")}<a class="button rise-try" href="#question-demo">試試互動提問</a></div>
           </div>
-          <aside class="rise-prompt-card" aria-label="提問示例：助教如何回饋一個問題">
-            <p class="rise-sheet-meta"><strong>提問示例</strong><span>數列與級數・第 2 版</span></p>
-            <p class="rise-sheet-question">為什麼 <span class="rise-mark-stroke" data-note-mark="analysis">1 + ½ + ¼ + ⅛ + …</span> 加下去會<span class="rise-mark-circle" data-note-mark="followup">停在 2</span>，但 1 + ½ + <span class="rise-mark-wave" data-note-mark="improvement">⅓ + ¼ + …</span> 卻會<span class="rise-mark-circle" data-note-mark="followup">一直變大</span>？</p>
-            <ol class="rise-sheet-notes" aria-label="助教回饋">
-              <li><button class="rise-note" type="button" data-note="analysis" aria-pressed="false"><span class="rise-note-kind">思路分析</span><span class="rise-note-copy">你注意到兩串的每一項都越來越小，這個比較抓得很準。</span></button></li>
-              <li><button class="rise-note" type="button" data-note="improvement" aria-pressed="false"><span class="rise-note-kind">改進建議</span><span class="rise-note-copy">把後面的項分組看看：⅓＋¼、⅕ 到 ⅛……每一組至少有多大？</span></button></li>
-              <li><button class="rise-note" type="button" data-note="followup" aria-pressed="false"><span class="rise-note-kind">延伸提問</span><span class="rise-note-copy">「每一項都趨近 0」，就足以保證總和收斂嗎？</span></button></li>
-            </ol>
-            <details class="rise-series">
+          <figure class="rise-model">
+            <svg viewBox="0 0 600 440" class="knot-orbits" fill="none" aria-hidden="true">
+              <g stroke="currentColor" stroke-width=".85">
+                <circle cx="300" cy="220" r="209" stroke-dasharray="1 7"/>
+                <circle cx="300" cy="220" r="184" opacity=".45"/>
+                <ellipse cx="300" cy="220" rx="288" ry="109" transform="rotate(-22 300 220)"/>
+                <ellipse cx="300" cy="220" rx="266" ry="97" transform="rotate(26 300 220)" stroke-dasharray="4 6"/>
+                <path d="M60 107h12m-6-6v12m436 215h12m-6-6v12M140 403h10m-5-5v10M437 27h10m-5-5v10"/>
+              </g>
+              <g fill="#94f7ff"><circle cx="33" cy="328" r="3"/><circle cx="300" cy="36" r="2.3"/><circle cx="567" cy="112" r="4"/></g>
+            </svg>
+            <canvas id="rise-knot" width="600" height="440" tabindex="0" role="img" aria-label="三葉結立體模型，可拖曳或按方向鍵旋轉，按 Home 復位"></canvas>
+            <figcaption><span>三葉結</span>拖曳旋轉<button class="knot-reset" type="button" aria-label="重設三葉結視角">重設視角</button></figcaption>
+          </figure>
+        </div>
+        <div class="container rise-hero-foot">
+          <a class="rise-jump" href="#question-demo">體驗提問與回饋 <span aria-hidden="true">↓</span></a>
+          <p class="rise-lens-controls" hidden>點選背景固定引力井，按 Esc 或<button type="button" data-clear-lens disabled>清除</button></p>
+        </div>
+      </section>
+      <section class="section rise-concept-band" data-site-feature="science"><div class="container">${sectionHeading("EXPLORE THE SCIENCES","探索三門學科","science.html","科學探索總覽 →")}<div class="rise-concept-list">${subjectCards(true)}</div><div class="rise-wave-controls"><button type="button" class="rise-concept-replay rise-wave-toggle" hidden>暫停動畫</button></div></div></section>
+      <section class="section container rise-example" id="question-demo" aria-labelledby="example-title">
+        <p class="eyebrow">INQUIRY IN PRACTICE</p>
+        <h2 id="example-title">一個問題，三種回饋</h2>
+        <div class="rise-prompt-card">
+          <div class="rise-experiment">
+            <p class="rise-sheet-meta"><strong>提問示例</strong><span>數列與級數</span></p>
+            <p class="rise-sheet-question">為什麼 <span class="rise-mark-stroke" data-note-mark="analysis">1 + ½ + ¼ + ⅛ + …</span> 的和會<span class="rise-mark-circle" data-note-mark="followup">趨近 2</span>，而 1 + ½ + <span class="rise-mark-wave" data-note-mark="improvement">⅓ + ¼ + …</span> 的和卻會<span class="rise-mark-circle" data-note-mark="followup">一直變大</span>？</p>
+            <details class="rise-series" open>
               <summary>試算兩串級數</summary>
               <div class="rise-series-plot" aria-live="polite" aria-atomic="true">
                 <p class="rise-series-count">各加了 <strong data-series-count>1</strong> 項</p>
@@ -1318,10 +1330,17 @@ function setupCalendar() {
               </div>
               <div class="rise-series-actions"><button type="button" class="button" data-series-step>加一項</button><button type="button" class="button secondary" data-series-reset disabled>重來</button></div>
             </details>
-            <a class="text-link" href="questions.html">寫下我的第一個問題（登入後使用）</a>
-          </aside>
+          </div>
+          <div class="rise-annotations">
+            <p class="rise-sheet-meta"><strong>助教回饋</strong><span>點選回饋，對照題目</span></p>
+            <ol class="rise-sheet-notes" aria-label="助教回饋">
+              <li><button class="rise-note" type="button" data-note="analysis" aria-pressed="false"><span class="rise-note-kind">思路分析</span><span class="rise-note-copy">你注意到兩串的每一項都越來越小，這個比較抓得很準。</span></button></li>
+              <li><button class="rise-note" type="button" data-note="improvement" aria-pressed="false"><span class="rise-note-kind">改進建議</span><span class="rise-note-copy">把後面的項分組看看：⅓＋¼、⅕ 到 ⅛……每一組至少有多大？</span></button></li>
+              <li><button class="rise-note" type="button" data-note="followup" aria-pressed="false"><span class="rise-note-kind">延伸提問</span><span class="rise-note-copy">「每一項都趨近 0」，就足以保證總和收斂嗎？</span></button></li>
+            </ol>
+            <a class="text-link" href="questions.html">寫下我的第一個問題（登入後使用） →</a>
+          </div>
         </div>
-        <div class="container rise-hero-foot"><span>能力導向的學習</span><span>看見推理的過程</span><span>學生 × 助教 × 教師</span><p class="rise-lens-controls" hidden>點網格空白處固定引力井，按 Esc 或<button type="button" data-clear-lens disabled>清除</button></p></div>
       </section>
       <section class="section container">
         <div class="rise-section-intro"><div><p class="eyebrow">TWO TRACKS, ONE JOURNEY</p><h2>思考，從兩條路一起出發。</h2></div><p>數理訓練讓想法有依據，提問練習讓理解更深入。兩條主軸相互支持，將知識轉化為可以帶走的能力。</p></div>
@@ -1336,7 +1355,6 @@ function setupCalendar() {
         <div class="actions">${link("assignments.html","作業與修訂歷程","button secondary")}${link("explore.html","瀏覽影音探索","button secondary")}</div>
         <p class="rise-section-note">作業、討論及競賽內容依教師發布與平台開放情況提供；個人學習功能需登入使用。</p>
       </div></section>
-      <section class="section rise-concept-band" data-site-feature="science"><div class="container">${sectionHeading("EXPLORE THE SCIENCES","從一個概念，走向更大的世界","science.html","查看學科 →")}<div class="rise-concept-list">${subjectCards(true)}</div><div class="rise-wave-controls"><button type="button" class="rise-concept-replay rise-wave-toggle" hidden>暫停動畫</button></div></div></section>
       <section class="container"><div class="rise-community">
         <div><p class="eyebrow">LEARN TOGETHER</p><h2>讓學習成為一場對話。</h2><p>以學生的問題為起點，串起助教的陪伴與教師的經驗。《數思新生》期待建立一個持續交流、教學相長的教育社群。</p><a href="about.html">了解計畫理念 →</a></div>
         <div class="rise-community-list"><div><strong>學生</strong><p>主動探索、完整表達，從回饋中修正想法。</p></div><div><strong>助教</strong><p>理解學生的思考脈絡，以再提問引導再思考。</p></div><div><strong>教師</strong><p>發展教材與討論題，支持深度理解與專業回饋。</p></div></div>
