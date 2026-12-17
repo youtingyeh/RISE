@@ -1644,7 +1644,19 @@ body .eyebrow::before{box-shadow:none}
   background:radial-gradient(ellipse closest-side,#18487966,transparent);
 }
 #rise-knot,.knot-orbits{display:block;width:100%;aspect-ratio:600/440;height:auto}
-.knot-orbits{position:absolute;inset:0;pointer-events:none;z-index:-1;color:#7bd5ff68;overflow:visible}
+.knot-orbits{
+  position:absolute;inset:0;pointer-events:none;z-index:-1;color:#7bd5ff59;
+  background:
+    radial-gradient(circle at 7% 72%,#94f7ff 0 2px,transparent 3px),
+    radial-gradient(circle at 93% 28%,#94f7ff 0 3px,transparent 4px),
+    radial-gradient(circle at 50% 8%,#94f7ff 0 2px,transparent 3px),
+    radial-gradient(circle closest-side,transparent 83%,#7bd5ff35 83.3%,transparent 83.8%);
+}
+.knot-orbits::before,.knot-orbits::after{
+  content:'';position:absolute;inset:25% 4%;
+  border:1px solid currentColor;border-radius:50%;transform:rotate(-21deg);
+}
+.knot-orbits::after{inset:28% 6%;border-style:dashed;opacity:.7;transform:rotate(24deg)}
 #rise-knot{cursor:grab;touch-action:pan-y;outline-offset:-5px;border-radius:18px}
 #rise-knot:active{cursor:grabbing}
 .rise-model figcaption{

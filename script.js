@@ -1293,16 +1293,7 @@ function setupCalendar() {
             <div class="actions">${link("science.html","開始科學探索","button")}${link("questions.html","提出我的問題","button secondary")}<a class="button rise-try" href="#question-demo">試試互動提問</a></div>
           </div>
           <figure class="rise-model">
-            <svg viewBox="0 0 600 440" class="knot-orbits" fill="none" aria-hidden="true">
-              <g stroke="currentColor" stroke-width=".85">
-                <circle cx="300" cy="220" r="209" stroke-dasharray="1 7"/>
-                <circle cx="300" cy="220" r="184" opacity=".45"/>
-                <ellipse cx="300" cy="220" rx="288" ry="109" transform="rotate(-22 300 220)"/>
-                <ellipse cx="300" cy="220" rx="266" ry="97" transform="rotate(26 300 220)" stroke-dasharray="4 6"/>
-                <path d="M60 107h12m-6-6v12m436 215h12m-6-6v12M140 403h10m-5-5v10M437 27h10m-5-5v10"/>
-              </g>
-              <g fill="#94f7ff"><circle cx="33" cy="328" r="3"/><circle cx="300" cy="36" r="2.3"/><circle cx="567" cy="112" r="4"/></g>
-            </svg>
+            <div class="knot-orbits" aria-hidden="true"></div>
             <canvas id="rise-knot" width="600" height="440" tabindex="0" role="img" aria-label="三葉結立體模型，可拖曳或按方向鍵旋轉，按 Home 復位"></canvas>
             <figcaption><span>三葉結</span>拖曳旋轉<button class="knot-reset" type="button" aria-label="重設三葉結視角">重設視角</button></figcaption>
           </figure>
