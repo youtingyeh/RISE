@@ -1301,6 +1301,22 @@ function setupCalendar() {
                 <strong class="model-title" aria-live="polite" aria-atomic="true"><span>數學</span>三葉結</strong>
                 <button type="button" class="model-arrow" data-model-step="1" aria-label="下一個模型" aria-controls="rise-knot"></button>
               </div>
+              <div class="kerr-panel" role="group" aria-label="黑洞觀測設定" hidden>
+                <div class="kerr-views" role="group" aria-label="快速切換傾角">
+                  <button type="button" data-tilt="0">俯視 0°</button>
+                  <button type="button" data-tilt="45">斜視 45°</button>
+                  <button type="button" data-tilt="80">近側 80°</button>
+                  <button type="button" data-tilt="90">側視 90°</button>
+                </div>
+                <div class="kerr-sliders">
+                  <label>傾角 <span data-angle></span>
+                    <input type="range" min="0" max="90" step="1" value="80" aria-label="觀察傾角">
+                  </label>
+                  <label>自旋 a∗ <span data-spin></span>
+                    <input type="range" min="0" max="0.95" step="0.05" value="0.6" aria-label="黑洞無因次自旋">
+                  </label>
+                </div>
+              </div>
               <p id="model-description">在繩子上打一個單結，再把兩端接起來，就形成了三葉結。</p>
               <div class="model-tools">
                 <span>拖曳旋轉</span>

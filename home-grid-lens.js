@@ -276,7 +276,7 @@
     {id:'math', subject:'數學', name:'三葉結', description:description.textContent,
       tilt:-.49, turn:.28, roll:-.69},
     {id:'physics', subject:'物理', name:'黑洞吸積盤', description:'黑洞的引力讓光線彎曲。從側面看，吸積盤後方的光在黑洞上下形成兩道亮弧。',
-      tilt:.175, turn:-.32, roll:0},
+      tilt:80*PI/180, turn:0, roll:0},
     {id:'chemistry', subject:'化學', name:'富勒烯 C₆₀', description:'60 個碳原子圍成球形碳籠。切換標示，看看 12 個五角形和 20 個六角形如何相接。',
       tilt:-.38, turn:.32, roll:.23}
   ];
@@ -299,6 +299,8 @@
     canvas.setAttribute('aria-label',model.name+'立體模型，可拖曳或按方向鍵旋轉，按 Home 復位');
     hint.setAttribute('aria-label','重設'+model.name+'視角');
     play.hidden=model.id==='math';
+    panel.hidden=model.id!=='physics';
+    instructions.textContent=model.id==='physics'?'左右繞行・上下調傾角':'拖曳旋轉';
     selectedRing=5;
     if(model.id!=='physics')disk=null;
     phase=0;
@@ -330,31 +332,112 @@
     lastTick=null;
     if (!document.hidden) redraw();
   });
-  // Trace rays back from a distant observer. Distances in GM/c². For
-  // Schwarzschild null geodesics u = 1/r, u'' = 3u² - u, u'(0) = 1/b.
-  // Cache the radial solution for each impact parameter b independently
-  // of the camera. Only the angles of disk crossings depend on the view.
-  const halfOrbit=384, stride=halfOrbit*3+2, density=120;
-  let rays, disk, texture;
-  function traceRays() {
-    const result=new Float32Array(20*density*stride);
-    const step=PI/halfOrbit;
-    for(let i=1;i<20*density;i++){
-      let u=0, speed=density/i;
-      for(let j=1;j<stride;j++){
-        // Velocity Verlet. Stop at the horizon or on escape to infinity.
-        speed+=.5*step*u*(3*u-1);
-        u+=step*speed;
-        if(u<=0) break;
-        if(u>=.5){
-          result.fill(.5,i*stride+j,(i+1)*stride);
-          break;
-        }
-        speed+=.5*step*u*(3*u-1);
-        result[i*stride+j]=u;
-      }
+  const panel=figure.querySelector('.kerr-panel');
+  const [inclination,rotation]=panel.querySelectorAll('input');
+  const presets=panel.querySelectorAll('[data-tilt]');
+  const instructions=figure.querySelector('.model-tools span');
+  let spin=Number(rotation.value), disk, texture, adjusting=false, settle;
+  function syncView(){
+    if(models[index].id!=='physics')return;
+    const angle=Math.round(tilt*180/PI);
+    inclination.value=String(angle);
+    inclination.setAttribute('aria-valuetext',angle+' 度');
+    panel.querySelector('[data-angle]').textContent=angle+'°';
+    panel.querySelector('[data-spin]').textContent=spin.toFixed(2);
+    for(const button of presets){
+      button.setAttribute('aria-pressed',String(Number(button.dataset.tilt)===angle));
     }
-    return result;
+    const note=angle===0?'俯視時光線仍會彎曲，盤面呈圓環。':
+      angle===90?'薄盤正側面投影縮成一條線，彎折的光仍形成亮弧。':
+      angle>=65?'吸積盤背面的光繞過黑洞，形成上下兩道亮弧。':
+      '改變傾角，觀察引力如何改變盤面遠端的形狀。';
+    description.textContent=note+'（理想薄盤，配色與流動為示意）';
+  }
+  function finishView(){
+    clearTimeout(settle);
+    adjusting=false;
+    redraw();
+  }
+  function changeView(angle,preview){
+    tilt=Math.max(0,Math.min(90,Math.round(angle)))*PI/180;
+    spin=Number(rotation.value);
+    syncView();
+    clearTimeout(settle);
+    adjusting=preview;
+    if(preview)settle=setTimeout(finishView,135);
+    redraw();
+  }
+  for(const button of presets){
+    button.addEventListener('click',()=>changeView(Number(button.dataset.tilt),false));
+  }
+  for(const control of [inclination,rotation]){
+    control.addEventListener('input',()=>changeView(Number(inclination.value),true));
+    control.addEventListener('change',finishView);
+  }
+
+  // Kerr null geodesics, G = c = M = E = 1. See Gralla & Lupsasca,
+  // arXiv:1910.12873, Sec. II. The prograde equatorial disk ends at the ISCO.
+  function marginalOrbit(a){
+    const z=1+Math.cbrt(1-a*a)*(Math.cbrt(1+a)+Math.cbrt(1-a));
+    const w=Math.sqrt(3*a*a+z*z);
+    return 3+w-Math.sqrt((3-z)*(3+z+2*w));
+  }
+
+  // Backwards Mino time. u=1/r, z=cos(theta). Integrate the polar part as
+  // a unit vector (x,y,z) to avoid a singular azimuth at either pole.
+  // Restore the radial frame-dragging term separately at the disk hit.
+  // Return 1 for a hit, -1 for capture, 0 for escape or an unresolved ray.
+  function traceKerr(alpha,beta,si,ci,a,inner,hit,step=.115){
+    const aa=a*a, lambda=-alpha*si;
+    const eta=beta*beta+(alpha*alpha-aa)*ci*ci;
+    const L=lambda*lambda+eta, K=L+aa-2*a*lambda;
+    const horizon=1/(1+Math.sqrt(1-aa));
+    const h=step/Math.sqrt(Math.max(9,L)), hh=h*h, e=hh/12;
+    // Numerov recurrence on Q = q - h² q''/12. Initialize increments
+    // through third order, then recover q with a single correction.
+    let u=0,x=si,y=0,z=ci,twist=0,rate=0;
+    const vz=beta*si, vx=-beta*ci;
+    const k=L+2*aa*ci*ci, dk=4*aa*ci*vz;
+    let U=0,X=x*(1+e*k),Y=0,Z=z*(1+e*(k-aa));
+    let du=h*(1+e*(aa-L));
+    let dx=h*vx-.5*hh*k*x-h*e*(dk*x+k*vx);
+    let dy=h*alpha*(1-e*k);
+    let dz=h*vz+.5*hh*(aa-k)*z+h*e*((aa-k)*vz-dk*z);
+    // Resolve the direct image and higher-order crossings, with a
+    // bounded integration budget for near-critical rays.
+    const limit=Math.ceil(4*Math.PI/step);
+    for(let n=0;n<limit;n++){
+      U+=du; X+=dx; Y+=dy; Z+=dz;
+      const p=U*(aa-L+U*(3*K-2*aa*eta*U));
+      const un=U+e*p;
+      if(un<=0)return 0;
+      if(un>=horizon)return -1;
+      const angular=L+2*aa*Z*Z;
+      const zn=Z*(1+e*(aa-angular));
+      const xn=X*(1-e*angular), yn=Y*(1-e*angular);
+      const rn=a*un*(2-a*lambda*un)/(1-2*un+aa*un*un);
+      if((z>0 && zn<=0)||(z<0 && zn>=0)){
+        const t=z/(z-zn);
+        const mid=u+t*(un-u);
+        const inv=mid-.5*hh*t*(1-t)*mid*(aa-L+mid*(3*K-2*aa*eta*mid));
+        if(inv>=1/18 && inv<=1/inner){
+          hit.r=1/inv;
+          hit.phi=Math.atan2(y+t*(yn-y),x+t*(xn-x))-twist
+            -h*t*(rate+.5*t*(rn-rate));
+          // Frequency shift for a distant observer and circular emitters.
+          const root=Math.sqrt(hit.r), power=hit.r*root;
+          hit.g=Math.sqrt(power*(power-3*root+2*a))/(power+a-lambda);
+          return 1;
+        }
+      }
+      twist+=.5*h*(rate+rn);
+      rate=rn;
+      u=un; x=xn; y=yn; z=zn;
+      du+=hh*u*(aa-L+u*(3*K-2*aa*eta*u));
+      const f=-hh*(L+2*aa*z*z);
+      dx+=f*x;dy+=f*y;dz+=(f+hh*aa)*z;
+    }
+    return 0;
   }
 
   // A periodic, seeded turbulence texture. The gas brightness and false
@@ -368,21 +451,23 @@
         seed=(Math.imul(seed,1664525)+1013904223)>>>0;
         return seed/4294967296-.5;
       });
+      const weight=.92**k;
       for(let y=0;y<1024;y++){
         const v=y*ny/1024, row=Math.floor(v), t=v-row;
         const a=row*nx,b=(row+1)%ny*nx;
         for(let x=0;x<1024;x++){
           const u=x*nx/1024, i=Math.floor(u), j=(i+1)%nx, f=u-i;
           field[y*1024+x]+=((noise[a+i]*(1-f)+noise[a+j]*f)*(1-t)
-            +(noise[b+i]*(1-f)+noise[b+j]*f)*t)*(.92**k);
+            +(noise[b+i]*(1-f)+noise[b+j]*f)*t)*weight;
         }
       }
     }
     return field;
   }
 
+  // The screen roll is fixed. Axial symmetry lets us orbit in azimuth
+  // by shifting the source longitude, without rotating the image plane.
   function mapDisk(w,h) {
-    rays??=traceRays();
     texture??=makeTexture();
     const reuse=disk && disk.surface.width===w && disk.surface.height===h;
     const surface=reuse?disk.surface:document.createElement('canvas');
@@ -391,68 +476,50 @@
     const image=reuse?disk.image:buffer.createImageData(w,h);
     const pixels=image.data, samples=reuse?disk.samples:new Float32Array(w*h*5);
     if(reuse)pixels.fill(0);
-    const c=cos(turn),s=sin(turn);
-    const elevation=Math.max(.028,Math.abs(sin(tilt)));
-    const side=sin(tilt)<0?-1:1;
-    const flat=Math.sqrt(1-elevation*elevation);
-    const height=Math.hypot(s,c*elevation);
+    const roll=-.30,c=cos(roll),s=sin(roll);
+    const si=sin(tilt),ci=tilt===PI/2?0:cos(tilt);
+    const height=Math.hypot(s,c*ci);
     const scale=Math.min(w/39.6,h/(23+17*height*height));
-    const shadow=3*Math.sqrt(3);
+    const inner=marginalOrbit(spin), hit={r:0,phi:0,g:0};
     let count=0;
     for(let row=0;row<h;row++)for(let col=0;col<w;col++){
       const x=(col+.5-w/2)/scale,y=(row+.5-h/2)/scale;
-      const X=x*c+y*s,Y=(y*c-x*s)*side;
-      const b=Math.sqrt(X*X+Y*Y);
-      if(b>19.8)continue;
+      if(x*x+y*y>400)continue;
       const pixel=(row*w+col)*4;
-      const glow=Math.exp(-Math.abs(b-shadow)*3.2);
-      pixels[pixel]=5+18*glow;
-      pixels[pixel+1]=8+65*glow;
-      pixels[pixel+2]=21+115*glow;
-      pixels[pixel+3]=b<shadow?255:Math.max(0,235*(1-(b-shadow)/7));
-      if(b<.1) continue;
-      const ray=b*density, base=Math.floor(ray)*stride, t=ray-Math.floor(ray);
-      const angle=Math.atan2(elevation*b,flat*Y)*halfOrbit/PI;
-      const f=angle-Math.floor(angle);
-      // Consecutive intersections of a ray's orbital plane with the thin
-      // disk are π apart. Keep the first hit on the emitting annulus.
-      for(let order=0;order<3;order++){
-        const i=base+Math.floor(angle)+order*halfOrbit;
-        const u=(1-t)*(rays[i]*(1-f)+rays[i+1]*f)
-          +t*(rays[i+stride]*(1-f)+rays[i+stride+1]*f);
-        if(u<=0 || u>=.5)break;
-        if(u<1/18 || u>1/6)continue;
-        const r=1/u;
-        const azimuth=Math.atan2(Y,elevation*X)/tau+.5+order*.5;
-        const orbit=(6/r)**1.5;
-        const boost=1/(1+X*flat*orbit/Math.sqrt(216));
-        const emission=orbit*Math.min(1,(18-r)/4)*boost;
-        samples[count++]=pixel;
-        samples[count++]=1024*(azimuth+Math.log(r)*.46);
-        samples[count++]=(r-6)*84;
-        samples[count++]=orbit;
-        samples[count++]=emission*(order?1.38:1);
-        break;
+      const result=traceKerr(x*c+y*s,x*s-y*c,si,ci,spin,inner,hit);
+      if(result<0){
+        pixels[pixel]=2;pixels[pixel+1]=4;pixels[pixel+2]=15;pixels[pixel+3]=255;
       }
+      if(result!==1)continue;
+      const {r,phi,g}=hit;
+      // Assumed radial emissivity, shifted bolometric intensity g^4,
+      // then compress the dynamic range for the illustrative palette.
+      const taper=Math.min(1,(18-r)/4);
+      const intensity=(6/r)**2.8*g**4;
+      samples[count++]=pixel;
+      samples[count++]=1024*(phi/tau+Math.log(r)*.46);
+      samples[count++]=(r-inner)*1008/(18-inner);
+      samples[count++]=Math.sqrt(216)/(r*Math.sqrt(r)+spin);
+      samples[count++]=1.16*Math.sqrt(intensity)*taper;
     }
-    return {surface,buffer,image,samples,count,turn,tilt};
+    return {surface,buffer,image,samples,count,tilt,spin};
   }
 
   function drawDisk(w,h,dpr){
-    const ratio=Math.min(Math.max(dpr,1.35),800/w);
+    const ratio=adjusting?Math.min(1,224/w):Math.min(Math.max(dpr,1.15),640/w);
     const width=Math.round(w*ratio),height=Math.round(h*ratio);
-    if(!disk || disk.turn!==turn || disk.tilt!==tilt ||
+    if(!disk || disk.spin!==spin || disk.tilt!==tilt ||
        disk.surface.width!==width || disk.surface.height!==height)disk=mapDisk(width,height);
     const {image,samples,surface,buffer}=disk, pixels=image.data;
     for(let i=0;i<disk.count;i+=5){
-      const p=samples[i], a=samples[i+1]+phase*samples[i+3]*1024;
+      const p=samples[i], a=samples[i+1]+(turn/tau-phase*samples[i+3])*1024;
       const r=samples[i+2], light=samples[i+4];
       const x=Math.floor(a), f=a-x, y=Math.floor(r)*1024;
       const t=r-Math.floor(r), left=y+(x&1023), right=y+((x+1)&1023);
       const gas=(texture[left]*(1-f)+texture[right]*f)*(1-t)
         +(texture[left+1024]*(1-f)+texture[right+1024]*f)*t;
       const streak=1+.51*gas+.16*sin(.28*r+gas*3)+.075*sin(.52*r+gas);
-      const v=Math.max(0,light*streak);
+      const v=1.7*Math.tanh(Math.max(0,light*streak)/1.7);
       pixels[p]=14*v+150*v*v+127*r/1024;
       pixels[p+1]=335*v-43*r/1024;
       pixels[p+2]=141+235*v;
@@ -639,20 +706,34 @@
     ctx.globalAlpha=1;
   }
   function rotate(x,y) {
-    turn+=x; tilt+=y; redraw();
+    turn+=x;
+    if(models[index].id==='physics'){
+      if(y)changeView((tilt-y)*180/PI,false);
+    }else tilt+=y;
+    redraw();
   }
   canvas.addEventListener('pointerdown',e=>{
     if (!e.isPrimary || e.button!==0) return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    drag={angle:tilt*180/PI,id:e.pointerId,x:e.clientX,y:e.clientY};
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
     if (drag?.id!==e.pointerId) return;
-    rotate((e.clientX-drag.x)*.012,(drag.y-e.clientY)*.012);
+    if(models[index].id==='physics'){
+      turn-=(e.clientX-drag.x)*.016;
+      drag.angle=Math.max(0,Math.min(90,drag.angle+(e.clientY-drag.y)*.45));
+      if(Math.round(drag.angle)!==Number(inclination.value))changeView(drag.angle,true);
+      else redraw();
+    }else rotate((e.clientX-drag.x)*.012,(drag.y-e.clientY)*.012);
     drag.x=e.clientX; drag.y=e.clientY;
   });
-  canvas.addEventListener('lostpointercapture',()=>{drag=null;});
-  function reset() {turn=models[index].turn; tilt=models[index].tilt; redraw();}
+  canvas.addEventListener('lostpointercapture',()=>{drag=null;if(adjusting)finishView();});
+  function reset() {
+    turn=models[index].turn;
+    tilt=models[index].tilt;
+    syncView();
+    finishView();
+  }
   hint.addEventListener('click',reset);
   canvas.addEventListener('keydown',e=>{
     const arrows={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,.16],ArrowDown:[0,-.16]};

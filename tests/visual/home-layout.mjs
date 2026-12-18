@@ -76,6 +76,24 @@ try {
   assert.equal(await title.textContent(),'物理黑洞吸積盤');
   await waitForChange(before);
   await checkRotation();
+  const angle=page.getByRole('slider',{name:'觀察傾角'});
+  const spin=page.getByRole('slider',{name:'黑洞無因次自旋'});
+  assert.equal(await angle.inputValue(),'80');
+  assert.equal(await spin.inputValue(),'0.6');
+  for(const deg of [0,45,90,80]){
+    const old=await image();
+    await page.locator('[data-tilt="'+deg+'"]').click();
+    await waitForChange(old);
+    assert.equal(await angle.inputValue(),String(deg));
+  }
+  const spinning=await image();
+  await spin.press('Home');
+  await waitForChange(spinning);
+  assert.equal(await spin.inputValue(),'0');
+  await spin.press('End');
+  assert.equal(await spin.inputValue(),'0.95');
+  await page.locator('.knot-reset').click();
+  assert.equal(await spin.inputValue(),'0.95','view reset preserves spin');
   const still=await image();
   await play.click();
   await waitForChange(still);
@@ -86,6 +104,7 @@ try {
   assert.equal(await title.textContent(),'化學富勒烯 C₆₀');
   assert.equal(await play.textContent(),'標示六角形');
   await waitForChange(disk);
+  assert(!await angle.isVisible());
   const pentagons=await image();
   await play.click();
   await waitForChange(pentagons);
@@ -104,11 +123,11 @@ try {
     for (const subject of ['physics','chemistry','math']) {
       await next.click();
       assert.equal(await page.locator('.rise-model').getAttribute('data-model'),subject);
-      assert(await page.locator('.rise-model, .model-picker, .model-tools, #model-description').evaluateAll(
+      assert(await page.locator('.rise-model, .model-picker, .model-tools, .kerr-panel, .kerr-sliders, .kerr-views, #model-description').evaluateAll(
         nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),subject+' model overflow at '+width);
     }
   }
-  console.log('PASS three subject models, playback, rotation, reset, keyboard and responsive controls');
+  console.log('PASS Kerr viewing angles and spin, three subject models, playback, rotation, reset, keyboard and responsive controls');
   await page.locator('.rise-jump').click();
   await page.locator('[data-note="analysis"]').click();
   assert.equal(await page.locator('[data-note="analysis"]').getAttribute('aria-pressed'),'true');
