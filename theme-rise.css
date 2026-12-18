@@ -1651,11 +1651,12 @@ body .section-heading h2,.rise-example h2,.rise-section-intro h2,.rise-community
   filter:drop-shadow(0 0 6px #42d7ff66) drop-shadow(0 0 21px #6973ff70);
   cursor:grab;touch-action:pan-y;outline-offset:-5px;border-radius:18px}
 #rise-knot:active{cursor:grabbing}
-.rise-model[data-model="physics"]{--model-accent:#5ef5da}
+.rise-model[data-model="physics"]{--model-accent:#69efff}
 .rise-model[data-model="chemistry"]{--model-accent:#ffd383}
-.rise-model[data-model="physics"] #rise-knot{filter:drop-shadow(0 0 9px #19e4dd52)}
-.rise-model[data-model="chemistry"] #rise-knot{filter:drop-shadow(0 0 13px #ffb44145)}
-.rise-model:not([data-model="math"]) .knot-orbits{opacity:.32}
+.rise-model[data-model="physics"] #rise-knot{filter:drop-shadow(0 0 14px #3290ff59)}
+.rise-model[data-model="chemistry"] #rise-knot{filter:drop-shadow(0 0 5px #ff9f3459) drop-shadow(0 0 16px #de57b43d)}
+.rise-model[data-model="physics"] .knot-orbits{opacity:.34}
+.rise-model[data-model="chemistry"] .knot-orbits{opacity:.72;filter:hue-rotate(192deg)}
 .rise-model figcaption{
   color:#b8cde7;font-size:.85rem;line-height:1.6;text-align:center;
 }

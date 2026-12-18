@@ -242,7 +242,7 @@
   updateControls();
 })();
 
-/* Interactive subject models. Rotation and wave playback are user-initiated. */
+/* Interactive subject models. Rotation and disk playback are user-initiated. */
 (() => {
   const canvas = document.querySelector('#rise-knot');
   const ctx = canvas?.getContext('2d');
@@ -275,17 +275,17 @@
   const models = [
     {id:'math', subject:'數學', name:'三葉結', description:description.textContent,
       tilt:-.49, turn:.28, roll:-.69},
-    {id:'physics', subject:'物理', name:'電磁波', description:'光是一種電磁波。青色的電場和金色的磁場彼此垂直，也都垂直於波的前進方向。',
-      tilt:.58, turn:-.74, roll:.11},
-    {id:'chemistry', subject:'化學', name:'甲烷分子', description:'甲烷（CH₄）的四個氫原子分布在正四面體的頂點，H–C–H 鍵角約為 109.5°。',
-      tilt:-.32, turn:.23, roll:.18}
+    {id:'physics', subject:'物理', name:'黑洞吸積盤', description:'黑洞的引力讓光線彎曲。從側面看，吸積盤後方的光在黑洞上下形成兩道亮弧。',
+      tilt:.175, turn:-.32, roll:0},
+    {id:'chemistry', subject:'化學', name:'富勒烯 C₆₀', description:'60 個碳原子圍成球形碳籠。切換標示，看看 12 個五角形和 20 個六角形如何相接。',
+      tilt:-.38, turn:.32, roll:.23}
   ];
   let index=0, tilt=models[0].tilt, turn=models[0].turn, frame=0, drag=null;
   let phase=0, lastTick=null, playing=false, visible=true;
   function setPlayback(active) {
     playing=active;
     lastTick=null;
-    play.textContent=active?'暫停波動':'播放波動';
+    play.textContent= index===2 ? (selectedRing===5?'標示六角形':'標示五角形') : (active?'暫停流動':'播放流動');
     redraw();
   }
   function selectModel(next) {
@@ -298,7 +298,9 @@
     description.textContent=model.description;
     canvas.setAttribute('aria-label',model.name+'立體模型，可拖曳或按方向鍵旋轉，按 Home 復位');
     hint.setAttribute('aria-label','重設'+model.name+'視角');
-    play.hidden=model.id!=='physics';
+    play.hidden=model.id==='math';
+    selectedRing=5;
+    if(model.id!=='physics')disk=null;
     phase=0;
     setPlayback(false);
     reset();
@@ -311,7 +313,12 @@
       selectModel(index+(e.key==='ArrowLeft'?-1:1));
     });
   });
-  play.addEventListener('click',()=>setPlayback(!playing));
+  play.addEventListener('click',()=>{
+    if(models[index].id==='chemistry'){
+      selectedRing=selectedRing===5?6:5;
+      setPlayback(false);
+    }else setPlayback(!playing);
+  });
   if (typeof IntersectionObserver==='function') {
     new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;
@@ -323,112 +330,238 @@
     lastTick=null;
     if (!document.hidden) redraw();
   });
-  // A linearly polarized vacuum wave. The axes are rescaled independently
-  // for E and B. With screen y pointing down, (-y) cross (+z) points right.
-  function drawWave(project, scale, w, h) {
-    const extent = 4.3, amplitude = 1.87;
-    const axis = project([1,0,0]);
-    const fields = [
-      { vector: project([0,-1,0]), color:'#4afce4', tip:'#bafffb' },
-      { vector: project([0,0,1]), color:'#ffb93c', tip:'#fff4ad' }
-    ];
-    const size = k => extent*Math.abs(axis[k]) +
-      amplitude*Math.max(...fields.map(f=>Math.abs(f.vector[k])));
-    const fit = Math.min(1.25,w/(2.25*scale*size(0)),h/(2.36*scale*size(1)));
-    ctx.scale(fit,fit);
-    const px=1/(scale*fit);
-    const point = x => axis.map(v=>v*x);
-    function stroke(p,q,color,width) {
-      ctx.strokeStyle=color;
-      ctx.lineWidth=width*px;
-      ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
-    }
-    function arrow(p,q,color,width,radius) {
-      stroke(p,q,color,width);
-      const dx=q[0]-p[0],dy=q[1]-p[1],mag=Math.hypot(dx,dy);
-      if (mag < radius*px*1.4) return;
-      const x=dx*radius*px/mag, y=dy*radius*px/mag;
-      ctx.fillStyle=color;
-      ctx.beginPath();ctx.moveTo(q[0],q[1]);
-      ctx.lineTo(q[0]-x-y*.45,q[1]-y+x*.45);
-      ctx.lineTo(q[0]-x+y*.45,q[1]-y-x*.45);
-      ctx.closePath();ctx.fill();
-    }
-    ctx.lineCap='round';
-    const bands=[];
-    for (const field of fields) {
-      let prev=null;
-      for(let i=0;i<=168;i++){
-        const x=(i/168-.5)*7.68;
-        const value=amplitude*sin(tau*x/4.8-phase);
-        const base=point(x), top=base.map((n,j)=>n+field.vector[j]*value);
-        if (prev) bands.push({prev,base,top,field,i,depth:(base[2]+top[2])*.5});
-        prev={base,top};
+  // Trace rays back from a distant observer. Distances in GM/c². For
+  // Schwarzschild null geodesics u = 1/r, u'' = 3u² - u, u'(0) = 1/b.
+  // Cache the radial solution for each impact parameter b independently
+  // of the camera. Only the angles of disk crossings depend on the view.
+  const halfOrbit=384, stride=halfOrbit*3+2, density=120;
+  let rays, disk, texture;
+  function traceRays() {
+    const result=new Float32Array(20*density*stride);
+    const step=PI/halfOrbit;
+    for(let i=1;i<20*density;i++){
+      let u=0, speed=density/i;
+      for(let j=1;j<stride;j++){
+        // Velocity Verlet. Stop at the horizon or on escape to infinity.
+        speed+=.5*step*u*(3*u-1);
+        u+=step*speed;
+        if(u<=0) break;
+        if(u>=.5){
+          result.fill(.5,i*stride+j,(i+1)*stride);
+          break;
+        }
+        speed+=.5*step*u*(3*u-1);
+        result[i*stride+j]=u;
       }
     }
-    // Depth-ordered strips keep the two perpendicular planes legible while rotating.
-    bands.sort((a,b)=>a.depth-b.depth);
-    arrow(point(-extent),point(extent),'#e6f6ff',1.65,11);
-    for(const {prev,base,top,field,i,depth} of bands){
-      const glow=Math.min(1,.83+depth*.065);
-      ctx.beginPath();ctx.moveTo(prev.base[0],prev.base[1]);
-      ctx.lineTo(base[0],base[1]);ctx.lineTo(top[0],top[1]);ctx.lineTo(prev.top[0],prev.top[1]);
-      ctx.closePath();ctx.fillStyle=field.color;
-      ctx.globalAlpha=.19*glow;ctx.fill();
-      ctx.globalAlpha=glow;
-      if(i%6===0)arrow(base,top,field.color,1.25,5);
-      stroke(prev.top,top,field.color,3.2);
-      stroke(prev.top,top,field.tip,1.1);
-    }
-    ctx.globalAlpha=1;
+    return result;
   }
 
-  // Ideal CH4 geometry. Equal-length bond vectors have pairwise cosine -1/3.
-  function drawMethane(project, scale) {
-    const a=Math.sqrt(2)/3, b=Math.sqrt(2/3);
-    const atoms=[[0,-1,0],[b,1/3,-a],[-b,1/3,-a],[0,1/3,2*a]]
-      .map(p=>project(p.map(n=>n*2.78))).sort((p,q)=>p[2]-q[2]);
-    ctx.lineCap='round';
-    ctx.setLineDash([4/scale,6/scale]);
-    ctx.lineWidth=1.1/scale;
-    ctx.strokeStyle='#ffd3837a';
-    for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){
-      ctx.beginPath();ctx.moveTo(atoms[i][0],atoms[i][1]);
-      ctx.lineTo(atoms[j][0],atoms[j][1]);ctx.stroke();
+  // A periodic, seeded turbulence texture. The gas brightness and false
+  // colours are illustrative, not a fit to a particular astronomical object.
+  function makeTexture(){
+    const field=new Float32Array(1024*1024);
+    let seed=327;
+    for(let k=0;k<7;k++){
+      const nx=4<<k,ny=16<<k;
+      const noise=Float32Array.from({length:nx*ny},()=>{
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        return seed/4294967296-.5;
+      });
+      for(let y=0;y<1024;y++){
+        const v=y*ny/1024, row=Math.floor(v), t=v-row;
+        const a=row*nx,b=(row+1)%ny*nx;
+        for(let x=0;x<1024;x++){
+          const u=x*nx/1024, i=Math.floor(u), j=(i+1)%nx, f=u-i;
+          field[y*1024+x]+=((noise[a+i]*(1-f)+noise[a+j]*f)*(1-t)
+            +(noise[b+i]*(1-f)+noise[b+j]*f)*t)*(.92**k);
+        }
+      }
     }
-    ctx.setLineDash([]);
-    function atom([x,y,z],carbon=false){
-      const r=(carbon ? .84 : .48)*16/(16-z);
-      const g=ctx.createRadialGradient(x-.33*r,y-.4*r,.02*r,x,y,r);
-      const colors=carbon?['#a8ccff','#4b6da2','#192c58','#09152e','#669add']:
-        ['#fffff8','#ffefbc','#ffb837','#bb5d0f','#ffd776'];
-      [0,.28,.65,.92,1].forEach((t,i)=>g.addColorStop(t,colors[i]));
-      ctx.fillStyle=g;ctx.strokeStyle=carbon?'#afdeff':'#fff2ba';
-      ctx.lineWidth=1.3/scale;
-      ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();ctx.stroke();
-      ctx.fillStyle=carbon?'#fff':'#512800';
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.font='bold '+Math.max(13,r*scale*.88)+'px system-ui';
-      ctx.save();ctx.translate(x,y);ctx.scale(1/scale,1/scale);
-      ctx.fillText(carbon?'C':'H',0,0);
-      ctx.restore();
+    return field;
+  }
+
+  function mapDisk(w,h) {
+    rays??=traceRays();
+    texture??=makeTexture();
+    const reuse=disk && disk.surface.width===w && disk.surface.height===h;
+    const surface=reuse?disk.surface:document.createElement('canvas');
+    if(!reuse){surface.width=w;surface.height=h;}
+    const buffer=surface.getContext('2d');
+    const image=reuse?disk.image:buffer.createImageData(w,h);
+    const pixels=image.data, samples=reuse?disk.samples:new Float32Array(w*h*5);
+    if(reuse)pixels.fill(0);
+    const c=cos(turn),s=sin(turn);
+    const elevation=Math.max(.028,Math.abs(sin(tilt)));
+    const side=sin(tilt)<0?-1:1;
+    const flat=Math.sqrt(1-elevation*elevation);
+    const height=Math.hypot(s,c*elevation);
+    const scale=Math.min(w/39.6,h/(23+17*height*height));
+    const shadow=3*Math.sqrt(3);
+    let count=0;
+    for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+      const x=(col+.5-w/2)/scale,y=(row+.5-h/2)/scale;
+      const X=x*c+y*s,Y=(y*c-x*s)*side;
+      const b=Math.sqrt(X*X+Y*Y);
+      if(b>19.8)continue;
+      const pixel=(row*w+col)*4;
+      const glow=Math.exp(-Math.abs(b-shadow)*3.2);
+      pixels[pixel]=5+18*glow;
+      pixels[pixel+1]=8+65*glow;
+      pixels[pixel+2]=21+115*glow;
+      pixels[pixel+3]=b<shadow?255:Math.max(0,235*(1-(b-shadow)/7));
+      if(b<.1) continue;
+      const ray=b*density, base=Math.floor(ray)*stride, t=ray-Math.floor(ray);
+      const angle=Math.atan2(elevation*b,flat*Y)*halfOrbit/PI;
+      const f=angle-Math.floor(angle);
+      // Consecutive intersections of a ray's orbital plane with the thin
+      // disk are π apart. Keep the first hit on the emitting annulus.
+      for(let order=0;order<3;order++){
+        const i=base+Math.floor(angle)+order*halfOrbit;
+        const u=(1-t)*(rays[i]*(1-f)+rays[i+1]*f)
+          +t*(rays[i+stride]*(1-f)+rays[i+stride+1]*f);
+        if(u<=0 || u>=.5)break;
+        if(u<1/18 || u>1/6)continue;
+        const r=1/u;
+        const azimuth=Math.atan2(Y,elevation*X)/tau+.5+order*.5;
+        const orbit=(6/r)**1.5;
+        const boost=1/(1+X*flat*orbit/Math.sqrt(216));
+        const emission=orbit*Math.min(1,(18-r)/4)*boost;
+        samples[count++]=pixel;
+        samples[count++]=1024*(azimuth+Math.log(r)*.46);
+        samples[count++]=(r-6)*84;
+        samples[count++]=orbit;
+        samples[count++]=emission*(order?1.38:1);
+        break;
+      }
     }
-    function bond([x,y,z]){
-      const len=Math.hypot(x,y);
-      if(len<.001)return;
-      ctx.save();
-      ctx.rotate(Math.atan2(y,x));
-      const r=.104*16/(16-z/2);
-      const g=ctx.createLinearGradient(0,-r,0,r);
-      g.addColorStop(0,'#6d7896');g.addColorStop(.34,'#fffcee');
-      g.addColorStop(.56,'#ffe1a1');g.addColorStop(1,'#925920');
-      const start=z>0 ? Math.min(.78,len) : 0;
-      ctx.fillStyle=g;ctx.fillRect(start,-r,len-start,r*2);
-      ctx.restore();
+    return {surface,buffer,image,samples,count,turn,tilt};
+  }
+
+  function drawDisk(w,h,dpr){
+    const ratio=Math.min(Math.max(dpr,1.35),800/w);
+    const width=Math.round(w*ratio),height=Math.round(h*ratio);
+    if(!disk || disk.turn!==turn || disk.tilt!==tilt ||
+       disk.surface.width!==width || disk.surface.height!==height)disk=mapDisk(width,height);
+    const {image,samples,surface,buffer}=disk, pixels=image.data;
+    for(let i=0;i<disk.count;i+=5){
+      const p=samples[i], a=samples[i+1]+phase*samples[i+3]*1024;
+      const r=samples[i+2], light=samples[i+4];
+      const x=Math.floor(a), f=a-x, y=Math.floor(r)*1024;
+      const t=r-Math.floor(r), left=y+(x&1023), right=y+((x+1)&1023);
+      const gas=(texture[left]*(1-f)+texture[right]*f)*(1-t)
+        +(texture[left+1024]*(1-f)+texture[right+1024]*f)*t;
+      const streak=1+.51*gas+.16*sin(.28*r+gas*3)+.075*sin(.52*r+gas);
+      const v=Math.max(0,light*streak);
+      pixels[p]=14*v+150*v*v+127*r/1024;
+      pixels[p+1]=335*v-43*r/1024;
+      pixels[p+2]=141+235*v;
+      pixels[p+3]=Math.min(255,710*v);
     }
-    for(const p of atoms)if(p[2]<0){bond(p);atom(p);}
-    atom([0,0,0],true);
-    for(const p of atoms)if(p[2]>=0){bond(p);atom(p);}
+    buffer.putImageData(image,0,0);
+    ctx.save();
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.drawImage(surface,0,0,w,h);
+    ctx.globalCompositeOperation='screen';
+    ctx.globalAlpha=.62;
+    ctx.filter='blur('+Math.round(h*dpr*.015)+'px)';
+    ctx.drawImage(surface,0,0,w,h);
+    ctx.restore();
+  }
+
+  // Truncate each directed edge of an icosahedron at one third. The
+  // twelve original vertices give pentagons, the twenty faces hexagons.
+  function fullerene(){
+    const phi=(1+Math.sqrt(5))/2;
+    const vertices=[], atoms=[], edges=[], faces=[], ids=new Map();
+    for(const i of [-1,1])for(const j of [-phi,phi]){
+      vertices.push([0,i,j],[i,j,0],[j,0,i]);
+    }
+    const dot=(p,q)=>p.reduce((s,n,i)=>s+n*q[i],0);
+    const adjacent=vertices.map(p=>vertices.map((q,i)=>i)
+      .filter(i=>Math.abs(dot(p,vertices[i])-phi)<1e-6));
+    const id=(i,j)=>ids.get(i*12+j);
+    for(const [i,near] of adjacent.entries())for(const j of near){
+      ids.set(i*12+j,atoms.length);
+      const point=vertices[i].map((n,k)=>2*n+vertices[j][k]);
+      atoms.push(unit(point).map(v=>v*3.05));
+    }
+    for(const [i,near] of adjacent.entries()){
+      const axis=vertices[i],u=cross(axis,vertices[near[0]]),v=cross(unit(axis),u);
+      const angle=j=>Math.atan2(dot(v,vertices[j]),dot(u,vertices[j]));
+      near.sort((a,b)=>angle(a)-angle(b));
+      faces.push(near.map(j=>id(i,j)));
+      near.forEach((j,n)=>{
+        const k=near[(n+1)%5];
+        edges.push([id(i,j),id(i,k),false]);
+        if(i<j)edges.push([id(i,j),id(j,i),true]);
+        if(i<j && i<k)faces.push([id(i,j),id(j,i),id(j,k),id(k,j),id(k,i),id(i,k)]);
+      });
+    }
+    return {atoms,edges,faces};
+  }
+
+  const cage=fullerene();
+  let selectedRing=5;
+  function drawCage(project,scale){
+    const pos=cage.atoms.map(project);
+    const items=[];
+    for(const face of cage.faces){
+      const depth=face.reduce((s,i)=>s+pos[i][2],0)/face.length;
+      items.push({depth:depth-.24,face});
+    }
+    for(const edge of cage.edges){
+      items.push({depth:(pos[edge[0]][2]+pos[edge[1]][2])/2,edge});
+    }
+    for(const atom of pos)items.push({depth:atom[2]+.08,atom});
+    const ink=ctx.createLinearGradient(-2,-3,1.9,3);
+    ink.addColorStop(0,'#fff8bb'); ink.addColorStop(.32,'#ffbd61');
+    ink.addColorStop(.66,'#ff8763'); ink.addColorStop(1,'#ea76ff');
+    const haze=ctx.createRadialGradient(0,0,0,0,0,3.7);
+    haze.addColorStop(0,'#1a0e32cc'); haze.addColorStop(.73,'#311448bd');
+    haze.addColorStop(.82,'#f45b9740'); haze.addColorStop(1,'#f8266700');
+    ctx.fillStyle=haze; ctx.fillRect(-3.7,-3.7,7.4,7.4);
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    for(const {depth,face,edge,atom} of items.sort((a,b)=>a.depth-b.depth)){
+      const light=Math.max(.17,Math.min(1,.48+.23*depth));
+      if(face){
+        const lit=face.length===selectedRing;
+        ctx.beginPath();
+        for(const i of face)ctx.lineTo(pos[i][0],pos[i][1]);
+        ctx.closePath();
+        ctx.globalAlpha=light*(lit?.32:.44);
+        ctx.fillStyle=lit?ink:'#090f30';ctx.fill();
+        if(lit){
+          ctx.strokeStyle=ink;ctx.lineWidth=.14;ctx.globalAlpha=.18*light;ctx.stroke();
+          ctx.strokeStyle='#fff5c8';ctx.lineWidth=1/scale;ctx.globalAlpha=light;ctx.stroke();
+        }
+      }else if(edge){
+        const [i,j,bridge]=edge,[x,y]=pos[i],[X,Y]=pos[j];
+        const len=Math.hypot(X-x,Y-y);
+        if(len<.001)continue;
+        // The bond between two hexagons is shown as a pair of fine rails.
+        const gap=bridge?.05/len:0;
+        ctx.beginPath();
+        for(const sign of bridge?[-1,1]:[0]){
+          const dx=sign*gap*(y-Y),dy=sign*gap*(X-x);
+          ctx.moveTo(x+dx,y+dy);ctx.lineTo(X+dx,Y+dy);
+        }
+        ctx.strokeStyle=ink;
+        ctx.globalAlpha=.18*light;ctx.lineWidth=.16;ctx.stroke();
+        ctx.globalAlpha=light;ctx.lineWidth=bridge?.044:.067;ctx.stroke();
+        ctx.globalAlpha=light*light;ctx.strokeStyle='#fffee2';ctx.lineWidth=.022;ctx.stroke();
+      }else{
+        const [x,y,z]=atom;
+        const r=.146*16/(16-z);
+        const g=ctx.createRadialGradient(x-.27*r,y-.38*r,.05*r,x,y,r);
+        g.addColorStop(0,'#fff');g.addColorStop(.22,'#ffedb2');
+        g.addColorStop(.47,'#ffac59');g.addColorStop(.86,'#992956');g.addColorStop(1,'#ffb47d');
+        ctx.globalAlpha=light;
+        ctx.fillStyle=g;ctx.strokeStyle='#fff1bd';ctx.lineWidth=.021;
+        ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();ctx.stroke();
+      }
+    }
+    ctx.globalAlpha=1;
   }
 
   function redraw() {
@@ -453,20 +586,20 @@
     function project([x,y,z]) {
       const X = x*a+z*b, Z = z*a-x*b;
       const Y = y*c-Z*d, depth = y*d+Z*c;
-      const zoom = models[index].id==='physics' ? 1 : 16/(16-depth);
+      const zoom = 16/(16-depth);
       return [(X*cr-Y*sr)*zoom,(Y*cr+X*sr)*zoom,depth];
     }
     if (models[index].id==='physics') {
       if (playing && visible && !document.hidden) {
-        if(lastTick!==null)phase=(phase+(time-lastTick)*tau/4200)%tau;
+        if(lastTick!==null)phase=phase+(time-lastTick)/7600;
         lastTick=time;
         redraw();
       }
-      drawWave(project,scale,w,h);
+      drawDisk(w,h,dpr);
       return;
     }
     if (models[index].id==='chemistry') {
-      drawMethane(project,scale);
+      drawCage(project,scale);
       return;
     }
     const mesh = rings.map(r=>r.map(project));

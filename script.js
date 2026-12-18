@@ -1304,7 +1304,7 @@ function setupCalendar() {
               <p id="model-description">在繩子上打一個單結，再把兩端接起來，就形成了三葉結。</p>
               <div class="model-tools">
                 <span>拖曳旋轉</span>
-                <button type="button" class="model-play" hidden>播放波動</button>
+                <button type="button" class="model-play" hidden>播放流動</button>
                 <button type="button" class="knot-reset" aria-label="重設三葉結視角">重設視角</button>
               </div>
             </figcaption>
