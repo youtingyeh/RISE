@@ -1295,6 +1295,11 @@ function setupCalendar() {
           <figure class="rise-model" data-model="math" aria-label="三學科互動模型">
             <div class="knot-orbits" aria-hidden="true"></div>
             <canvas id="rise-knot" width="600" height="440" tabindex="0" role="img" aria-label="三葉結立體模型，可拖曳或按方向鍵旋轉，按 Home 復位" aria-describedby="model-description"></canvas>
+            <div class="disk-readout">
+              <div>可見光<br><span data-field>48</span> r<sub>g</sub></div>
+              <span class="disk-reading">指向或輕觸盤面，讀取溫度與頻移</span>
+              <button type="button" class="disk-zoom" aria-controls="rise-knot">看廣角</button>
+            </div>
             <figcaption>
               <div class="model-picker" role="group" aria-label="切換學科模型">
                 <button type="button" class="model-arrow" data-model-step="-1" aria-label="上一個模型" aria-controls="rise-knot"></button>
@@ -1323,6 +1328,14 @@ function setupCalendar() {
                 <button type="button" class="model-play" hidden>播放流動</button>
                 <button type="button" class="knot-reset" aria-label="重設三葉結視角">重設視角</button>
               </div>
+              <details class="disk-notes">
+                <summary>顏色怎麼算？查看模型參數</summary>
+                <p><b>黑洞與吸積盤</b>　假設黑洞質量為太陽的 10 億倍，每年吸積 1 個太陽質量。視野寬度以引力半徑 r<sub>g</sub> = GM/c² 為單位。</p>
+                <p>沿 Kerr 時空中的光線回溯，取第一個可見的盤面交點。採用 Novikov–Thorne 不透明薄盤，從最內穩定圓軌道延伸到 1,000 r<sub>g</sub>，內緣力矩為零。</p>
+                <p><b>溫度與頻移</b>　各處以黑體輻射近似。g 是觀測頻率除以發射頻率，包含引力與相對論性都卜勒效應。遠方觀測者看到的色溫為盤面溫度乘以 g。即使 g 小於 1，高溫的盤面仍可能呈藍白色。</p>
+                <p><b>螢幕顯示</b>　將 380–780 nm 的光譜依 CIE 1931 色匹配函數轉成 sRGB。固定以 50,000 K 黑體作曝光參考，壓縮高亮度以保留細節。</p>
+                <p><b>模型限制</b>　盤面紋理是模擬的亮度擾動，依圓軌道角速度加速 6 萬倍播放。未計入盤厚、散射與磁場演化。這是可見光模擬，與事件視界望遠鏡的電波影像不同。</p>
+              </details>
             </figcaption>
           </figure>
         </div>

@@ -303,6 +303,7 @@
     instructions.textContent=model.id==='physics'?'左右繞行・上下調傾角':'拖曳旋轉';
     selectedRing=5;
     if(model.id!=='physics')disk=null;
+    figure.querySelector('.disk-notes').open=false;
     phase=0;
     setPlayback(false);
     reset();
@@ -347,11 +348,11 @@
     for(const button of presets){
       button.setAttribute('aria-pressed',String(Number(button.dataset.tilt)===angle));
     }
-    const note=angle===0?'俯視時光線仍會彎曲，盤面呈圓環。':
+    const note=angle===0?'俯視時，左右兩側的頻移相同。引力紅移和橫向都卜勒效應仍在。':
       angle===90?'薄盤正側面投影縮成一條線，彎折的光仍形成亮弧。':
-      angle>=65?'吸積盤背面的光繞過黑洞，形成上下兩道亮弧。':
-      '改變傾角，觀察引力如何改變盤面遠端的形狀。';
-    description.textContent=note+'（理想薄盤，配色與流動為示意）';
+      angle>=65?'背面的光繞過黑洞形成亮弧。左側氣體朝我們運動，看起來更亮。':
+      '比較左右兩側的頻移。紅移會降低觀測色溫，高溫的氣體仍可能呈藍白色。';
+    description.textContent=note;
   }
   function finishView(){
     clearTimeout(settle);
@@ -373,6 +374,137 @@
   for(const control of [inclination,rotation]){
     control.addEventListener('input',()=>changeView(Number(inclination.value),true));
     control.addEventListener('change',finishView);
+  }
+
+  const reading=figure.querySelector('.disk-reading');
+  const zoomButton=figure.querySelector('.disk-zoom');
+  let spectrum, field=48, probe=null;
+  function showSample(){
+    let text='指向或輕觸盤面，讀取溫度與頻移';
+    if(disk && probe){
+      const {surface,ids,samples}=disk;
+      const i=ids[Math.floor(probe.y*surface.height)*surface.width+Math.floor(probe.x*surface.width)];
+      if(i<0)text=i===-2?'光線落入黑洞，未遇到盤面':'未取樣到發光盤面';
+      else {
+        const T=diskTemperature(samples,i), g=samples[i+5];
+        const shift=Math.abs(g-1)<.0005?'無明顯頻移':g>1?'藍移':'紅移';
+        const kelvin=t=>Math.round(t/100)*100+' K';
+        text=shift+'  g = '+g.toFixed(3)+'\n盤面 '+kelvin(T)+' → 觀測 '+kelvin(T*g);
+      }
+    }
+    if(reading.textContent!==text)reading.textContent=text;
+  }
+  function sampleAt(e){
+    if(index!==1 || !e.isPrimary)return;
+    const box=canvas.getBoundingClientRect();
+    const x=(e.clientX-box.left)/box.width, y=(e.clientY-box.top)/box.height;
+    probe=x>=0 && x<1 && y>=0 && y<1?{x,y}:null;
+    showSample();
+  }
+  canvas.addEventListener('pointermove',sampleAt);
+  canvas.addEventListener('pointerdown',sampleAt);
+  canvas.addEventListener('pointerleave',e=>{
+    if(index===1 && e.pointerType==='mouse'){probe=null;showSample();}
+  });
+  function setField(width){
+    field=width;
+    probe=null;
+    zoomButton.textContent=field===48?'看廣角':'看近景';
+    zoomButton.setAttribute('aria-label',field===48?'切換至廣角，視野寬 320 個引力半徑':'切換至近景，視野寬 48 個引力半徑');
+    figure.querySelector('[data-field]').textContent=String(field);
+    redraw();
+  }
+  zoomButton.addEventListener('click',()=>setField(field===48?320:48));
+
+  // Novikov–Thorne disk, zero torque at the ISCO. Radius in GM/c².
+  // Adopt a 10^9-solar-mass AGN accreting 1 solar mass per Julian year.
+  const cLight=299792458, solarGM=1.3271244e20, G=6.67430e-11;
+  const gm=solarGM*1e9, mdot=solarGM/G/31557600, sigma=5.670374419e-8;
+  const rg=gm/cLight**2, outer=1000, playbackRate=60000;
+  const fluxUnit=mdot*cLight*cLight/(4*PI*rg*rg);
+
+  function thermalProfile(a,inner){
+    // F = -F0 Ω' / [r (E-ΩL)²] ∫ (E-ΩL) dL. See Page & Thorne (1974).
+    const n=2048, temp=new Float64Array(n+1), k=n/Math.log(outer/inner);
+    let integral=0,prevL=0,prevD=0;
+    for(let j=0;j<=n;j++){
+      const r=inner*Math.exp(j/k), x=Math.sqrt(r), p=r*x;
+      const denom=Math.sqrt(p*(p-3*x+2*a));
+      const L=(r*r-2*a*x+a*a)/denom;
+      const D=denom/(p+a);
+      if(j)integral+=.5*(D+prevD)*(L-prevL);
+      const flux=fluxUnit*1.5*x*integral/(r*denom*denom);
+      temp[j]=Math.pow(Math.max(0,flux)/sigma,.25);
+      prevL=L;prevD=D;
+    }
+    return r=>{
+      const f=Math.min(n,Math.max(0,k*Math.log(r/inner)));
+      const i=Math.min(n-1,Math.floor(f));
+      return temp[i]+(temp[i+1]-temp[i])*(f-i);
+    };
+  }
+
+  // CIE 1931 2° standard observer at 5 nm intervals, 380–780 nm.
+  // CIE 018:2019 Table 6, https://doi.org/10.25039/CIE.DS.xvudnb9b
+  const cmf=[
+    [0.001368,0.000039,0.006450001],[0.002236,0.000064,0.01054999],[0.004243,0.00012,0.02005001], // 390 nm
+    [0.00765,0.000217,0.03621],[0.01431,0.000396,0.06785001],[0.02319,0.00064,0.1102], // 405 nm
+    [0.04351,0.00121,0.2074],[0.07763,0.00218,0.3713],[0.13438,0.004,0.6456], // 420 nm
+    [0.21477,0.0073,1.0390501],[0.2839,0.0116,1.3856],[0.3285,0.01684,1.62296], // 435 nm
+    [0.34828,0.023,1.74706],[0.34806,0.0298,1.7826],[0.3362,0.038,1.77211], // 450 nm
+    [0.3187,0.048,1.7441],[0.2908,0.06,1.6692],[0.2511,0.0739,1.5281], // 465 nm
+    [0.19536,0.09098,1.28764],[0.1421,0.1126,1.0419],[0.09564,0.13902,0.8129501], // 480 nm
+    [0.05795001,0.1693,0.6162],[0.03201,0.20802,0.46518],[0.0147,0.2586,0.3533], // 495 nm
+    [0.0049,0.323,0.272],[0.0024,0.4073,0.2123],[0.0093,0.503,0.1582], // 510 nm
+    [0.0291,0.6082,0.1117],[0.06327,0.71,0.07824999],[0.1096,0.7932,0.05725001], // 525 nm
+    [0.1655,0.862,0.04216],[0.2257499,0.9148501,0.02984],[0.2904,0.954,0.0203], // 540 nm
+    [0.3597,0.9803,0.0134],[0.4334499,0.9949501,0.008749999],[0.5120501,1,0.005749999], // 555 nm
+    [0.5945,0.995,0.0039],[0.6784,0.9786,0.002749999],[0.7621,0.952,0.0021], // 570 nm
+    [0.8425,0.9154,0.0018],[0.9163,0.87,0.001650001],[0.9786,0.8163,0.0014], // 585 nm
+    [1.0263,0.757,0.0011],[1.0567,0.6949,0.001],[1.0622,0.631,0.0008], // 600 nm
+    [1.0456,0.5668,0.0006],[1.0026,0.503,0.00034],[0.9384,0.4412,0.00024], // 615 nm
+    [0.8544499,0.381,0.00019],[0.7514,0.321,0.0001],[0.6424,0.265,0.00004999999], // 630 nm
+    [0.5419,0.217,0.00003],[0.4479,0.175,0.00002],[0.3608,0.1382,0.00001], // 645 nm
+    [0.2835,0.107,0],[0.2187,0.0816,0],[0.1649,0.061,0], // 660 nm
+    [0.1212,0.04458,0],[0.0874,0.032,0],[0.0636,0.0232,0], // 675 nm
+    [0.04677,0.017,0],[0.0329,0.01192,0],[0.0227,0.00821,0], // 690 nm
+    [0.01584,0.005723,0],[0.01135916,0.004102,0],[0.008110916,0.002929,0], // 705 nm
+    [0.005790346,0.002091,0],[0.004109457,0.001484,0],[0.002899327,0.001047,0], // 720 nm
+    [0.00204919,0.00074,0],[0.001439971,0.00052,0],[0.0009999493,0.0003611,0], // 735 nm
+    [0.0006900786,0.0002492,0],[0.0004760213,0.0001719,0],[0.0003323011,0.00012,0], // 750 nm
+    [0.0002348261,0.0000848,0],[0.0001661505,0.00006,0],[0.000117413,0.0000424,0], // 765 nm
+    [0.00008307527,0.00003,0],[0.00005870652,0.0000212,0],[0.00004150994,0.00001499,0], // 780 nm
+  ];
+  function blackbodyXYZ(T){
+    // B_lambda in relative units. The constant prefactor and the equal
+    // wavelength interval cancel against a single fixed exposure reference.
+    let X=0,Y=0,Z=0;
+    if(T>0)for(let j=0;j<cmf.length;j++){
+      const nm=380+5*j;
+      const B=(550/nm)**5/Math.expm1(14387768.77/(nm*T));
+      X+=B*cmf[j][0]; Y+=B*cmf[j][1]; Z+=B*cmf[j][2];
+    }
+    return [X,Y,Z];
+  }
+  function linearRGB(T){
+    const [x,y,z]=blackbodyXYZ(T);
+    return [3.24097*x-1.53738*y-.49861*z,
+      -.96924*x+1.87597*y+.04156*z,
+      .05563*x-.20398*y+1.05697*z];
+  }
+  const channel=value=>255*(value<=.0031308?12.92*value:1.055*value**(1/2.4)-.055);
+  const tableMax=200000, bin=25;
+  function makeSpectrum(){
+    const rgb=new Uint8ClampedArray(3*(1+tableMax/bin));
+    const reference=Math.max(...linearRGB(50000));
+    for(let T=bin;T<=tableMax;T+=bin){
+      const colour=linearRGB(T);
+      // Keep chromaticity: one common gain, fixed for every angle & spin.
+      const peak=Math.max(...colour)/reference;
+      const gain=peak>0?Math.tanh(1.25*peak)/(peak*reference):0;
+      for(let j=0;j<3;j++)rgb[3*T/bin+j]=channel(Math.max(0,colour[j])*gain);
+    }
+    return rgb;
   }
 
   // Kerr null geodesics, G = c = M = E = 1. See Gralla & Lupsasca,
@@ -410,8 +542,6 @@
       U+=du; X+=dx; Y+=dy; Z+=dz;
       const p=U*(aa-L+U*(3*K-2*aa*eta*U));
       const un=U+e*p;
-      if(un<=0)return 0;
-      if(un>=horizon)return -1;
       const angular=L+2*aa*Z*Z;
       const zn=Z*(1+e*(aa-angular));
       const xn=X*(1-e*angular), yn=Y*(1-e*angular);
@@ -420,7 +550,7 @@
         const t=z/(z-zn);
         const mid=u+t*(un-u);
         const inv=mid-.5*hh*t*(1-t)*mid*(aa-L+mid*(3*K-2*aa*eta*mid));
-        if(inv>=1/18 && inv<=1/inner){
+        if(inv>=1/outer && inv<=1/inner){
           hit.r=1/inv;
           hit.phi=Math.atan2(y+t*(yn-y),x+t*(xn-x))-twist
             -h*t*(rate+.5*t*(rn-rate));
@@ -430,6 +560,8 @@
           return 1;
         }
       }
+      if(un<=0)return 0;
+      if(un>=horizon)return -1;
       twist+=.5*h*(rate+rn);
       rate=rn;
       u=un; x=xn; y=yn; z=zn;
@@ -440,8 +572,8 @@
     return 0;
   }
 
-  // A periodic, seeded turbulence texture. The gas brightness and false
-  // colours are illustrative, not a fit to a particular astronomical object.
+  // Illustration of disk inhomogeneity. No GRMHD data:
+  // fluctuations affect emitted flux, never individual RGB channels.
   function makeTexture(){
     const field=new Float32Array(1024*1024);
     let seed=327;
@@ -465,75 +597,78 @@
     return field;
   }
 
-  // The screen roll is fixed. Axial symmetry lets us orbit in azimuth
-  // by shifting the source longitude, without rotating the image plane.
+  // Trace each image pixel to the first visible surface of an opaque
+  // equatorial disk. The field of view stays fixed across inclinations.
   function mapDisk(w,h) {
     texture??=makeTexture();
+    spectrum??=makeSpectrum();
     const reuse=disk && disk.surface.width===w && disk.surface.height===h;
     const surface=reuse?disk.surface:document.createElement('canvas');
     if(!reuse){surface.width=w;surface.height=h;}
     const buffer=surface.getContext('2d');
     const image=reuse?disk.image:buffer.createImageData(w,h);
-    const pixels=image.data, samples=reuse?disk.samples:new Float32Array(w*h*5);
-    if(reuse)pixels.fill(0);
+    const pixels=image.data, samples=reuse?disk.samples:new Float32Array(w*h*6);
+    const ids=reuse?disk.ids:new Int32Array(w*h);
+    ids.fill(-1);
     const roll=-.30,c=cos(roll),s=sin(roll);
     const si=sin(tilt),ci=tilt===PI/2?0:cos(tilt);
-    const height=Math.hypot(s,c*ci);
-    const scale=Math.min(w/39.6,h/(23+17*height*height));
+    const scale=w/field;
     const inner=marginalOrbit(spin), hit={r:0,phi:0,g:0};
+    const temperature=thermalProfile(spin,inner);
     let count=0;
     for(let row=0;row<h;row++)for(let col=0;col<w;col++){
       const x=(col+.5-w/2)/scale,y=(row+.5-h/2)/scale;
-      if(x*x+y*y>400)continue;
       const pixel=(row*w+col)*4;
       const result=traceKerr(x*c+y*s,x*s-y*c,si,ci,spin,inner,hit);
-      if(result<0){
-        pixels[pixel]=2;pixels[pixel+1]=4;pixels[pixel+2]=15;pixels[pixel+3]=255;
+      pixels[pixel+3]=255;
+      if(result!==1){
+        pixels[pixel]=pixels[pixel+1]=pixels[pixel+2]=0;
+        ids[pixel/4]=result===-1?-2:-1;
+        continue;
       }
-      if(result!==1)continue;
       const {r,phi,g}=hit;
-      // Assumed radial emissivity, shifted bolometric intensity g^4,
-      // then compress the dynamic range for the illustrative palette.
-      const taper=Math.min(1,(18-r)/4);
-      const intensity=(6/r)**2.8*g**4;
+      const radius=Math.log(r/inner)/Math.log(outer/inner);
+      ids[pixel/4]=count;
       samples[count++]=pixel;
       samples[count++]=1024*(phi/tau+Math.log(r)*.46);
-      samples[count++]=(r-inner)*1008/(18-inner);
-      samples[count++]=Math.sqrt(216)/(r*Math.sqrt(r)+spin);
-      samples[count++]=1.16*Math.sqrt(intensity)*taper;
+      samples[count++]=radius*1020;
+      samples[count++]=1/(r*Math.sqrt(r)+spin);
+      samples[count++]=temperature(r);
+      samples[count++]=g;
     }
-    return {surface,buffer,image,samples,count,tilt,spin};
+    return {surface,buffer,image,samples,ids,count,tilt,spin,field};
+  }
+
+  function diskTemperature(data,i){
+    const a=data[i+1]+(turn/tau-phase*data[i+3])*1024;
+    const r=data[i+2], x=Math.floor(a), f=a-x, y=Math.floor(r)*1024;
+    const t=r-Math.floor(r), left=y+(x&1023), right=y+((x+1)&1023);
+    const gas=(texture[left]*(1-f)+texture[right]*f)*(1-t)
+      +(texture[left+1024]*(1-f)+texture[right+1024]*f)*t;
+    // A small seeded perturbation of the local radiated flux. T ∝ F^(1/4).
+    return data[i+4]*Math.sqrt(Math.sqrt(Math.max(.2,1+.46*gas)));
   }
 
   function drawDisk(w,h,dpr){
     const ratio=adjusting?Math.min(1,224/w):Math.min(Math.max(dpr,1.15),640/w);
     const width=Math.round(w*ratio),height=Math.round(h*ratio);
-    if(!disk || disk.spin!==spin || disk.tilt!==tilt ||
+    if(!disk || disk.spin!==spin || disk.tilt!==tilt || disk.field!==field ||
        disk.surface.width!==width || disk.surface.height!==height)disk=mapDisk(width,height);
     const {image,samples,surface,buffer}=disk, pixels=image.data;
-    for(let i=0;i<disk.count;i+=5){
-      const p=samples[i], a=samples[i+1]+(turn/tau-phase*samples[i+3])*1024;
-      const r=samples[i+2], light=samples[i+4];
-      const x=Math.floor(a), f=a-x, y=Math.floor(r)*1024;
-      const t=r-Math.floor(r), left=y+(x&1023), right=y+((x+1)&1023);
-      const gas=(texture[left]*(1-f)+texture[right]*f)*(1-t)
-        +(texture[left+1024]*(1-f)+texture[right+1024]*f)*t;
-      const streak=1+.51*gas+.16*sin(.28*r+gas*3)+.075*sin(.52*r+gas);
-      const v=1.7*Math.tanh(Math.max(0,light*streak)/1.7);
-      pixels[p]=14*v+150*v*v+127*r/1024;
-      pixels[p+1]=335*v-43*r/1024;
-      pixels[p+2]=141+235*v;
-      pixels[p+3]=Math.min(255,710*v);
+    // I_nu/nu³ is invariant: g³ B_(nu/g)(T) = B_nu(g T).
+    // No extra g^4 multiplier on the shifted visible spectrum.
+    for(let i=0;i<disk.count;i+=6){
+      const p=samples[i];
+      const observed=diskTemperature(samples,i)*samples[i+5];
+      const k=3*Math.min(tableMax/bin,Math.round(observed/bin));
+      pixels[p]=spectrum[k];pixels[p+1]=spectrum[k+1];pixels[p+2]=spectrum[k+2];
     }
     buffer.putImageData(image,0,0);
     ctx.save();
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.drawImage(surface,0,0,w,h);
-    ctx.globalCompositeOperation='screen';
-    ctx.globalAlpha=.62;
-    ctx.filter='blur('+Math.round(h*dpr*.015)+'px)';
-    ctx.drawImage(surface,0,0,w,h);
     ctx.restore();
+    showSample();
   }
 
   // Truncate each directed edge of an icosahedron at one third. The
@@ -658,7 +793,7 @@
     }
     if (models[index].id==='physics') {
       if (playing && visible && !document.hidden) {
-        if(lastTick!==null)phase=phase+(time-lastTick)/7600;
+        if(lastTick!==null)phase+=(time-lastTick)*.001*playbackRate*cLight/(tau*rg);
         lastTick=time;
         redraw();
       }
@@ -729,6 +864,7 @@
   });
   canvas.addEventListener('lostpointercapture',()=>{drag=null;if(adjusting)finishView();});
   function reset() {
+    if(index===1)setField(48);
     turn=models[index].turn;
     tilt=models[index].tilt;
     syncView();

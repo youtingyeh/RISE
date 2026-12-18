@@ -1651,11 +1651,30 @@ body .section-heading h2,.rise-example h2,.rise-section-intro h2,.rise-community
   filter:drop-shadow(0 0 6px #42d7ff66) drop-shadow(0 0 21px #6973ff70);
   cursor:grab;touch-action:pan-y;outline-offset:-5px;border-radius:18px}
 #rise-knot:active{cursor:grabbing}
-.rise-model[data-model="physics"]{--model-accent:#69efff}
+.rise-model[data-model="physics"]{--model-accent:#99deff;background:none}
 .rise-model[data-model="chemistry"]{--model-accent:#ffd383}
-.rise-model[data-model="physics"] #rise-knot{filter:drop-shadow(0 0 14px #3290ff59)}
+.rise-model[data-model="physics"] #rise-knot{filter:none;background:#000;border-radius:16px 16px 0 0}
 .rise-model[data-model="chemistry"] #rise-knot{filter:drop-shadow(0 0 5px #ff9f3459) drop-shadow(0 0 16px #de57b43d)}
-.rise-model[data-model="physics"] .knot-orbits{opacity:.34}
+.rise-model[data-model="physics"] .knot-orbits,
+.rise-model:not([data-model="physics"]) :is(.disk-readout,.disk-notes){display:none}
+.disk-readout{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;
+  width:min(100%,530px);margin:0 auto 10px;padding:5px 10px;
+  background:#070e1b;color:#b5c9e2;border-radius:0 0 16px 16px;
+  text-align:center;font-size:.8rem;font-variant-numeric:tabular-nums;line-height:1.45;
+}
+.disk-reading{white-space:pre-line;text-wrap:balance;color:#e0eeff}
+.disk-zoom{
+  font:inherit;font-weight:600;color:var(--model-accent);background:transparent;
+  border:none;cursor:pointer;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;
+}
+.disk-notes{max-width:32rem;margin:auto;font-size:.86rem;text-align:left}
+.disk-notes summary{cursor:pointer;text-align:center;padding:8px;color:var(--model-accent)}
+.disk-notes p{margin:0 0 .7em;line-height:1.7;color:#c5d9f1}
+.disk-notes b{color:#fff}
+@media(max-width:400px){
+  .disk-readout{padding-inline:5px;font-size:.75rem;gap:3px}
+}
 .rise-model[data-model="chemistry"] .knot-orbits{opacity:.72;filter:hue-rotate(192deg)}
 .rise-model figcaption{
   color:#b8cde7;font-size:.85rem;line-height:1.6;text-align:center;

@@ -86,6 +86,21 @@ try {
     await waitForChange(old);
     assert.equal(await angle.inputValue(),String(deg));
   }
+  const reading=page.locator('.disk-reading');
+  const zoom=page.locator('.disk-zoom');
+  const {width:w,height:h}=await knot.boundingBox();
+  for(const [sign,label] of [[-1,'藍移'],[1,'紅移']]){
+    await knot.hover({position:{x:w*(.5+sign*.16),y:h*.5-sign*w*.05}});
+    assert.match(await reading.textContent(),new RegExp(label+'.*g = .*\\n盤面 .* K → 觀測 .* K'));
+  }
+  const close=await image();
+  await zoom.click();
+  await waitForChange(close);
+  assert.equal(await page.locator('[data-field]').textContent(),'320');
+  const wide=await image();
+  await zoom.click();
+  await waitForChange(wide);
+  assert.equal(await image(),close);
   const spinning=await image();
   await spin.press('Home');
   await waitForChange(spinning);
@@ -105,6 +120,8 @@ try {
   assert.equal(await play.textContent(),'標示六角形');
   await waitForChange(disk);
   assert(!await angle.isVisible());
+  assert(!await reading.isVisible());
+  assert(!await zoom.isVisible());
   const pentagons=await image();
   await play.click();
   await waitForChange(pentagons);
@@ -123,11 +140,11 @@ try {
     for (const subject of ['physics','chemistry','math']) {
       await next.click();
       assert.equal(await page.locator('.rise-model').getAttribute('data-model'),subject);
-      assert(await page.locator('.rise-model, .model-picker, .model-tools, .kerr-panel, .kerr-sliders, .kerr-views, #model-description').evaluateAll(
+      assert(await page.locator('.rise-model, .model-picker, .model-tools, .kerr-panel, .kerr-sliders, .kerr-views, .disk-readout, .disk-notes, #model-description').evaluateAll(
         nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),subject+' model overflow at '+width);
     }
   }
-  console.log('PASS Kerr viewing angles and spin, three subject models, playback, rotation, reset, keyboard and responsive controls');
+  console.log('PASS Kerr frequency shifts, zoom, viewing angles and spin, three subject models, playback, rotation, reset, keyboard and responsive controls');
   await page.locator('.rise-jump').click();
   await page.locator('[data-note="analysis"]').click();
   assert.equal(await page.locator('[data-note="analysis"]').getAttribute('aria-pressed'),'true');
