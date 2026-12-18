@@ -57,6 +57,52 @@ try {
   await page.waitForFunction(previous => document.querySelector('#rise-knot').toDataURL()!==previous,before);
   await page.locator('.knot-reset').click();
   await page.waitForFunction(previous => document.querySelector('#rise-knot').toDataURL()===previous,before);
+  const next = page.getByRole('button',{name:'下一個模型'});
+  const previous = page.getByRole('button',{name:'上一個模型'});
+  const title = page.locator('.model-title');
+  const play = page.locator('.model-play');
+  const waitForChange = old => page.waitForFunction(value =>
+    document.querySelector('#rise-knot').toDataURL()!==value,old);
+  async function checkRotation() {
+    const initial=await image();
+    await knot.press('ArrowLeft');
+    await waitForChange(initial);
+    await page.locator('.knot-reset').click();
+    await page.waitForFunction(value=>document.querySelector('#rise-knot').toDataURL()===value,initial);
+  }
+  assert.equal(await title.textContent(),'數學三葉結');
+  assert(!await play.isVisible());
+  await next.click();
+  assert.equal(await title.textContent(),'物理電磁波');
+  await waitForChange(before);
+  await checkRotation();
+  const still=await image();
+  await play.click();
+  await waitForChange(still);
+  await play.click();
+  assert.equal(await play.textContent(),'播放波動');
+  const wave=await image();
+  await next.click();
+  assert.equal(await title.textContent(),'化學甲烷分子');
+  assert(!await play.isVisible());
+  await waitForChange(wave);
+  await checkRotation();
+  await next.click();
+  assert.equal(await title.textContent(),'數學三葉結');
+  await previous.click();
+  assert.equal(await title.textContent(),'化學甲烷分子');
+  await previous.press('ArrowRight');
+  assert.equal(await title.textContent(),'數學三葉結');
+  for (const width of [320,390,768,1024,1440]) {
+    await page.setViewportSize({width,height:850});
+    for (const subject of ['physics','chemistry','math']) {
+      await next.click();
+      assert.equal(await page.locator('.rise-model').getAttribute('data-model'),subject);
+      assert(await page.locator('.rise-model, .model-picker, .model-tools, #model-description').evaluateAll(
+        nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),subject+' model overflow at '+width);
+    }
+  }
+  console.log('PASS three subject models, playback, rotation, reset, keyboard and responsive controls');
   await page.locator('.rise-jump').click();
   await page.locator('[data-note="analysis"]').click();
   assert.equal(await page.locator('[data-note="analysis"]').getAttribute('aria-pressed'),'true');

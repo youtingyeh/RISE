@@ -1629,6 +1629,7 @@ body .section-heading h2,.rise-example h2,.rise-section-intro h2,.rise-community
 .rise-hero .button:first-child::after{content:'→';font-size:1.25em;line-height:1}
 .rise-hero .actions:has(a:not(.rise-try,.rise-feature-hidden)) .rise-try{display:none}
 .rise-model{
+  --model-accent:#7ddcff;
   margin:0;position:relative;min-width:0;isolation:isolate;
   background:radial-gradient(ellipse closest-side,#162663b3,transparent);
 }
@@ -1650,17 +1651,62 @@ body .section-heading h2,.rise-example h2,.rise-section-intro h2,.rise-community
   filter:drop-shadow(0 0 6px #42d7ff66) drop-shadow(0 0 21px #6973ff70);
   cursor:grab;touch-action:pan-y;outline-offset:-5px;border-radius:18px}
 #rise-knot:active{cursor:grabbing}
+.rise-model[data-model="physics"]{--model-accent:#5ef5da}
+.rise-model[data-model="chemistry"]{--model-accent:#ffd383}
+.rise-model[data-model="physics"] #rise-knot{filter:drop-shadow(0 0 9px #19e4dd52)}
+.rise-model[data-model="chemistry"] #rise-knot{filter:drop-shadow(0 0 13px #ffb44145)}
+.rise-model:not([data-model="math"]) .knot-orbits{opacity:.32}
 .rise-model figcaption{
-  display:flex;align-items:center;justify-content:center;gap:13px;
-  color:#a8bdd7;font-size:.8rem;line-height:1.5;
+  color:#b8cde7;font-size:.85rem;line-height:1.6;text-align:center;
 }
-.rise-model figcaption span{font-weight:650;color:#dcefff;letter-spacing:.12em}
-.rise-model figcaption span::after{content:'/';margin-left:13px;color:#5d779c}
-.knot-reset{
-  background:none;border:0;color:#84e4ee;font:inherit;padding:8px 2px;
-  text-decoration:underline;text-underline-offset:4px;text-decoration-color:#5189a6;
+.model-picker,.model-tools,.model-title,.model-arrow{
+  display:flex;align-items:center;justify-content:center;
 }
-.knot-reset:hover{color:white}
+.model-picker{gap:10px}
+.model-title{gap:10px;font-size:1.05rem;letter-spacing:.05em;min-width:9.6rem;color:#f6faff}
+.model-title span{
+  font-size:.81rem;color:var(--model-accent);font-weight:650;letter-spacing:.1em;
+  padding-right:10px;border-right:1px solid #668ab5;line-height:1.2;
+}
+.model-arrow{
+  padding:0;width:44px;height:44px;border-radius:50%;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--model-accent) 56%,transparent);
+  color:var(--model-accent);background:linear-gradient(135deg,#102c50,#0c1733);
+  box-shadow:inset 0 0 13px #56bfff20,0 0 14px #018afb22;
+}
+.model-arrow::before{
+  content:"";width:10px;height:10px;border:solid currentColor;border-width:2px 2px 0 0;
+  transform:translateX(-2px) rotate(45deg);
+}
+.model-arrow[data-model-step="-1"]::before{transform:translateX(2px) rotate(-135deg)}
+.model-arrow:is(:hover,:focus-visible){
+  color:#fff;border-color:var(--model-accent);
+  box-shadow:0 0 16px color-mix(in srgb,var(--model-accent) 35%,transparent);
+}
+.model-arrow:active{background:#234369}
+#model-description{
+  margin:8px auto 0;max-width:33em;min-height:3.2em;
+  text-wrap:balance;color:#d6e7fb;font-size:.91rem;line-height:1.6;
+}
+.model-tools{gap:14px;font-size:.81rem}
+.model-tools button{
+  background:transparent;border:0;font:inherit;padding:8px 1px;min-height:40px;cursor:pointer;
+  color:var(--model-accent);text-decoration:underline;text-underline-offset:4px;
+  text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);
+}
+.model-tools button:hover{color:white}
+@media(min-width:761px){
+  .rise-model{width:100%}
+  .rise-model #rise-knot,.rise-model .knot-orbits{
+    width:min(100%,530px);margin-inline:auto;
+  }
+}
+@media(max-width:760px){
+  #model-description{font-size:.875rem}
+  .model-tools button{min-height:44px}
+  .model-picker{gap:6px}
+  .model-title{min-width:9rem;font-size:1rem}
+}
 .rise-hero-foot{align-items:center;gap:10px;padding-block:12px}
 .rise-jump{font-weight:650;text-shadow:0 0 12px #38bdf876}
 .rise-hero-foot span::before{content:none}
@@ -1795,8 +1841,6 @@ body .section.rise-example{padding-top:clamp(32px,3vw,48px)}
   .rise-hero .actions{margin-top:20px;flex-direction:row;gap:10px}
   .rise-hero .button{min-height:46px;font-size:.91rem;padding-inline:15px}
   .rise-model{width:min(100%,420px);margin-inline:auto}
-  .rise-model figcaption{font-size:.78rem}
-  .knot-reset{padding-block:12px}
   .rise-hero::after{background:radial-gradient(ellipse 65% 34% at 58% 73%,#6556ec5e,transparent),radial-gradient(ellipse 60% 44% at 16% 15%,#189cf12c,transparent)}
   .rise-hero-foot{justify-content:center;padding-block:6px 14px}
   .rise-hero-foot .rise-lens-controls{margin-inline:auto}

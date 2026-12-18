@@ -1292,10 +1292,22 @@ function setupCalendar() {
             <p class="intro">從數學、物理與化學出發，寫下你的推理，說出卡住的地方，和助教、老師一起找出下一個值得追問的問題。</p>
             <div class="actions">${link("science.html","開始科學探索","button")}${link("questions.html","提出我的問題","button secondary")}<a class="button rise-try" href="#question-demo">試試互動提問</a></div>
           </div>
-          <figure class="rise-model">
+          <figure class="rise-model" data-model="math" aria-label="三學科互動模型">
             <div class="knot-orbits" aria-hidden="true"></div>
-            <canvas id="rise-knot" width="600" height="440" tabindex="0" role="img" aria-label="三葉結立體模型，可拖曳或按方向鍵旋轉，按 Home 復位"></canvas>
-            <figcaption><span>三葉結</span>拖曳旋轉<button class="knot-reset" type="button" aria-label="重設三葉結視角">重設視角</button></figcaption>
+            <canvas id="rise-knot" width="600" height="440" tabindex="0" role="img" aria-label="三葉結立體模型，可拖曳或按方向鍵旋轉，按 Home 復位" aria-describedby="model-description"></canvas>
+            <figcaption>
+              <div class="model-picker" role="group" aria-label="切換學科模型">
+                <button type="button" class="model-arrow" data-model-step="-1" aria-label="上一個模型" aria-controls="rise-knot"></button>
+                <strong class="model-title" aria-live="polite" aria-atomic="true"><span>數學</span>三葉結</strong>
+                <button type="button" class="model-arrow" data-model-step="1" aria-label="下一個模型" aria-controls="rise-knot"></button>
+              </div>
+              <p id="model-description">在繩子上打一個單結，再把兩端接起來，就形成了三葉結。</p>
+              <div class="model-tools">
+                <span>拖曳旋轉</span>
+                <button type="button" class="model-play" hidden>播放波動</button>
+                <button type="button" class="knot-reset" aria-label="重設三葉結視角">重設視角</button>
+              </div>
+            </figcaption>
           </figure>
         </div>
         <div class="container rise-hero-foot">

@@ -242,7 +242,7 @@
   updateControls();
 })();
 
-/* A (2, 3) torus knot. Keep the model still until the visitor rotates it. */
+/* Interactive subject models. Rotation and wave playback are user-initiated. */
 (() => {
   const canvas = document.querySelector('#rise-knot');
   const ctx = canvas?.getContext('2d');
@@ -267,12 +267,174 @@
       return p.map((n,j) => n + .53*(u[j]*cos(a)+v[j]*sin(a)));
     });
   });
-  let tilt = -.49, turn = .28, frame = 0, drag = null;
-  const hint = canvas.parentElement.querySelector('.knot-reset');
+  const figure = canvas.closest('.rise-model');
+  const title = figure.querySelector('.model-title');
+  const description = figure.querySelector('#model-description');
+  const play = figure.querySelector('.model-play');
+  const hint = figure.querySelector('.knot-reset');
+  const models = [
+    {id:'math', subject:'數學', name:'三葉結', description:description.textContent,
+      tilt:-.49, turn:.28, roll:-.69},
+    {id:'physics', subject:'物理', name:'電磁波', description:'光是一種電磁波。青色的電場和金色的磁場彼此垂直，也都垂直於波的前進方向。',
+      tilt:.58, turn:-.74, roll:.11},
+    {id:'chemistry', subject:'化學', name:'甲烷分子', description:'甲烷（CH₄）的四個氫原子分布在正四面體的頂點，H–C–H 鍵角約為 109.5°。',
+      tilt:-.32, turn:.23, roll:.18}
+  ];
+  let index=0, tilt=models[0].tilt, turn=models[0].turn, frame=0, drag=null;
+  let phase=0, lastTick=null, playing=false, visible=true;
+  function setPlayback(active) {
+    playing=active;
+    lastTick=null;
+    play.textContent=active?'暫停波動':'播放波動';
+    redraw();
+  }
+  function selectModel(next) {
+    index=(next+models.length)%models.length;
+    const model=models[index];
+    figure.dataset.model=model.id;
+    const subject=document.createElement('span');
+    subject.textContent=model.subject;
+    title.replaceChildren(subject,model.name);
+    description.textContent=model.description;
+    canvas.setAttribute('aria-label',model.name+'立體模型，可拖曳或按方向鍵旋轉，按 Home 復位');
+    hint.setAttribute('aria-label','重設'+model.name+'視角');
+    play.hidden=model.id!=='physics';
+    phase=0;
+    setPlayback(false);
+    reset();
+  }
+  figure.querySelectorAll('[data-model-step]').forEach(button=>{
+    button.addEventListener('click',()=>selectModel(index+Number(button.dataset.modelStep)));
+    button.addEventListener('keydown',e=>{
+      if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+      e.preventDefault();
+      selectModel(index+(e.key==='ArrowLeft'?-1:1));
+    });
+  });
+  play.addEventListener('click',()=>setPlayback(!playing));
+  if (typeof IntersectionObserver==='function') {
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      lastTick=null;
+      if (visible) redraw();
+    }).observe(canvas);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    lastTick=null;
+    if (!document.hidden) redraw();
+  });
+  // A linearly polarized vacuum wave. The axes are rescaled independently
+  // for E and B. With screen y pointing down, (-y) cross (+z) points right.
+  function drawWave(project, scale, w, h) {
+    const extent = 4.3, amplitude = 1.87;
+    const axis = project([1,0,0]);
+    const fields = [
+      { vector: project([0,-1,0]), color:'#4afce4', tip:'#bafffb' },
+      { vector: project([0,0,1]), color:'#ffb93c', tip:'#fff4ad' }
+    ];
+    const size = k => extent*Math.abs(axis[k]) +
+      amplitude*Math.max(...fields.map(f=>Math.abs(f.vector[k])));
+    const fit = Math.min(1.25,w/(2.25*scale*size(0)),h/(2.36*scale*size(1)));
+    ctx.scale(fit,fit);
+    const px=1/(scale*fit);
+    const point = x => axis.map(v=>v*x);
+    function stroke(p,q,color,width) {
+      ctx.strokeStyle=color;
+      ctx.lineWidth=width*px;
+      ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+    }
+    function arrow(p,q,color,width,radius) {
+      stroke(p,q,color,width);
+      const dx=q[0]-p[0],dy=q[1]-p[1],mag=Math.hypot(dx,dy);
+      if (mag < radius*px*1.4) return;
+      const x=dx*radius*px/mag, y=dy*radius*px/mag;
+      ctx.fillStyle=color;
+      ctx.beginPath();ctx.moveTo(q[0],q[1]);
+      ctx.lineTo(q[0]-x-y*.45,q[1]-y+x*.45);
+      ctx.lineTo(q[0]-x+y*.45,q[1]-y-x*.45);
+      ctx.closePath();ctx.fill();
+    }
+    ctx.lineCap='round';
+    const bands=[];
+    for (const field of fields) {
+      let prev=null;
+      for(let i=0;i<=168;i++){
+        const x=(i/168-.5)*7.68;
+        const value=amplitude*sin(tau*x/4.8-phase);
+        const base=point(x), top=base.map((n,j)=>n+field.vector[j]*value);
+        if (prev) bands.push({prev,base,top,field,i,depth:(base[2]+top[2])*.5});
+        prev={base,top};
+      }
+    }
+    // Depth-ordered strips keep the two perpendicular planes legible while rotating.
+    bands.sort((a,b)=>a.depth-b.depth);
+    arrow(point(-extent),point(extent),'#e6f6ff',1.65,11);
+    for(const {prev,base,top,field,i,depth} of bands){
+      const glow=Math.min(1,.83+depth*.065);
+      ctx.beginPath();ctx.moveTo(prev.base[0],prev.base[1]);
+      ctx.lineTo(base[0],base[1]);ctx.lineTo(top[0],top[1]);ctx.lineTo(prev.top[0],prev.top[1]);
+      ctx.closePath();ctx.fillStyle=field.color;
+      ctx.globalAlpha=.19*glow;ctx.fill();
+      ctx.globalAlpha=glow;
+      if(i%6===0)arrow(base,top,field.color,1.25,5);
+      stroke(prev.top,top,field.color,3.2);
+      stroke(prev.top,top,field.tip,1.1);
+    }
+    ctx.globalAlpha=1;
+  }
+
+  // Ideal CH4 geometry. Equal-length bond vectors have pairwise cosine -1/3.
+  function drawMethane(project, scale) {
+    const a=Math.sqrt(2)/3, b=Math.sqrt(2/3);
+    const atoms=[[0,-1,0],[b,1/3,-a],[-b,1/3,-a],[0,1/3,2*a]]
+      .map(p=>project(p.map(n=>n*2.78))).sort((p,q)=>p[2]-q[2]);
+    ctx.lineCap='round';
+    ctx.setLineDash([4/scale,6/scale]);
+    ctx.lineWidth=1.1/scale;
+    ctx.strokeStyle='#ffd3837a';
+    for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){
+      ctx.beginPath();ctx.moveTo(atoms[i][0],atoms[i][1]);
+      ctx.lineTo(atoms[j][0],atoms[j][1]);ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    function atom([x,y,z],carbon=false){
+      const r=(carbon ? .84 : .48)*16/(16-z);
+      const g=ctx.createRadialGradient(x-.33*r,y-.4*r,.02*r,x,y,r);
+      const colors=carbon?['#a8ccff','#4b6da2','#192c58','#09152e','#669add']:
+        ['#fffff8','#ffefbc','#ffb837','#bb5d0f','#ffd776'];
+      [0,.28,.65,.92,1].forEach((t,i)=>g.addColorStop(t,colors[i]));
+      ctx.fillStyle=g;ctx.strokeStyle=carbon?'#afdeff':'#fff2ba';
+      ctx.lineWidth=1.3/scale;
+      ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();ctx.stroke();
+      ctx.fillStyle=carbon?'#fff':'#512800';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='bold '+Math.max(13,r*scale*.88)+'px system-ui';
+      ctx.save();ctx.translate(x,y);ctx.scale(1/scale,1/scale);
+      ctx.fillText(carbon?'C':'H',0,0);
+      ctx.restore();
+    }
+    function bond([x,y,z]){
+      const len=Math.hypot(x,y);
+      if(len<.001)return;
+      ctx.save();
+      ctx.rotate(Math.atan2(y,x));
+      const r=.104*16/(16-z/2);
+      const g=ctx.createLinearGradient(0,-r,0,r);
+      g.addColorStop(0,'#6d7896');g.addColorStop(.34,'#fffcee');
+      g.addColorStop(.56,'#ffe1a1');g.addColorStop(1,'#925920');
+      const start=z>0 ? Math.min(.78,len) : 0;
+      ctx.fillStyle=g;ctx.fillRect(start,-r,len-start,r*2);
+      ctx.restore();
+    }
+    for(const p of atoms)if(p[2]<0){bond(p);atom(p);}
+    atom([0,0,0],true);
+    for(const p of atoms)if(p[2]>=0){bond(p);atom(p);}
+  }
+
   function redraw() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
-  function draw() {
+  function draw(time) {
     frame = 0;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -287,12 +449,25 @@
     ctx.translate(w/2,h/2);
     ctx.scale(scale,scale);
     const a=cos(turn), b=sin(turn), c=cos(tilt), d=sin(tilt);
-    const roll = -.69, cr=cos(roll), sr=sin(roll);
+    const roll = models[index].roll, cr=cos(roll), sr=sin(roll);
     function project([x,y,z]) {
       const X = x*a+z*b, Z = z*a-x*b;
       const Y = y*c-Z*d, depth = y*d+Z*c;
-      const zoom = 16/(16-depth);
+      const zoom = models[index].id==='physics' ? 1 : 16/(16-depth);
       return [(X*cr-Y*sr)*zoom,(Y*cr+X*sr)*zoom,depth];
+    }
+    if (models[index].id==='physics') {
+      if (playing && visible && !document.hidden) {
+        if(lastTick!==null)phase=(phase+(time-lastTick)*tau/4200)%tau;
+        lastTick=time;
+        redraw();
+      }
+      drawWave(project,scale,w,h);
+      return;
+    }
+    if (models[index].id==='chemistry') {
+      drawMethane(project,scale);
+      return;
     }
     const mesh = rings.map(r=>r.map(project));
     // Recenter the projected silhouette, including at edge-on viewing angles.
@@ -344,7 +519,7 @@
     drag.x=e.clientX; drag.y=e.clientY;
   });
   canvas.addEventListener('lostpointercapture',()=>{drag=null;});
-  function reset() {turn=.28; tilt=-.49; redraw();}
+  function reset() {turn=models[index].turn; tilt=models[index].tilt; redraw();}
   hint.addEventListener('click',reset);
   canvas.addEventListener('keydown',e=>{
     const arrows={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,.16],ArrowDown:[0,-.16]};
